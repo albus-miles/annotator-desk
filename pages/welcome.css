@@ -1,0 +1,17 @@
+body { min-height: 100dvh; display: grid; place-items: center; padding: 22px; background: radial-gradient(#ffffff10 .8px,transparent .9px) var(--bg) 0 0 / 18px 18px; }
+.welcome { width: min(100%, 530px); display: grid; justify-items: center; padding-block: 30px; text-align: center; gap: 27px; }
+.brand { font-size: 34px; gap: 13px; }
+.brand img { width: 48px; height: 48px; }
+.example { position: relative; width: min(100%,380px); padding: 10px 30px 38px 0; }
+.sheet { height: 165px; padding: 32px; display: flex; gap: 9px; align-items: flex-end; position: relative; border-radius: 14px; border: 1px solid var(--line-strong); background: var(--surface); }
+.sheet span { position: absolute; top: 32px; height: 10px; width: 40%; background: var(--muted); border-radius: 10px; }
+.sheet span::after { content: ""; position: absolute; top: 18px; left: 0; height: 5px; width: 150%; border-radius: 6px; background: var(--line-strong); }
+.sheet b { height: 30px; border-radius: 7px; background: #efeee8; width: 32%; }
+.sheet b + b { transform: translateY(-7px); background: #575762; }
+.target { position: absolute; left: 22px; bottom: 23px; height: 57px; width: 65%; border: 2px solid var(--accent); border-radius: 6px; }
+i { display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); width: 22px; height: 22px; font: 680 12px "Segoe UI",sans-serif; border-radius: 6px; }
+.target i { position: absolute; left: -12px; top: -12px; }
+.example-card { position: absolute; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; border: 1px solid var(--line-strong); border-radius: 12px; padding: 16px 22px; background: var(--surface-raised); font-size: 16px; box-shadow: var(--shadow); }
+.welcome p { color: var(--muted-strong); line-height: 1.9; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.actions a { text-decoration: none; }

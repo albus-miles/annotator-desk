@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Draw on screenshots, connect screens and send a numbered review as one offline file. Free for Chrome and Windows.">
+  <meta property="og:title" content="Annotator Desk">
+  <meta property="og:description" content="Give a screenshot a numbered change list. Save one file your client can read offline.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#f9f7f0">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Annotator Desk • Screenshot feedback for Chrome and Windows</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="launch.css">
+  <script type="module" src="launch.js"></script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="./"><img alt="" src="mark.svg">Annotator Desk</a>
+    <nav aria-label="Site"><a href="#example">Try it</a><a data-link="repo">GitHub ↗</a><a href="#download" class="pill">Download</a></nav>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="pitch">
+        <p class="eyebrow"><span></span> Free for Chrome and Windows</p>
+        <h1>Show exactly<br>what to <em>change.</em></h1>
+        <p class="subtitle">Mark the screenshot. Write the fix. Send one file your client can open in a browser.</p>
+        <div class="buttons">
+          <a href="#download" class="cta">Get Annotator Desk <span>↓</span></a>
+          <a href="#example" class="text-link">Try a move ↗</a>
+        </div>
+        <div class="privacy">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10h12v11H6zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
+          <span>No account. Your screenshots stay on your device.</span>
+        </div>
+      </div>
+      <div class="demo" id="example" aria-label="Interactive sample review">
+        <div class="demo-head">
+          <span class="live"><i></i> Try it</span>
+          <button id="reset" type="button" title="Reset example">↺ Reset</button>
+        </div>
+        <div id="board">
+          <canvas id="postcard" aria-label="A travel page with a See trips button below its description"></canvas>
+          <svg id="move" viewBox="0 0 1100 720" aria-hidden="true">
+            <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path fill="#175ce1" d="M0 0L6 3L0 6z"/></marker></defs>
+            <rect x="48" y="527" width="216" height="75" rx="10" stroke="#ea4821" stroke-width="5" fill="none"/>
+            <path id="line" fill="none" stroke="#175ce1" stroke-width="4" marker-end="url(#arrow)"/>
+            <g id="destination">
+              <rect width="216" height="75" rx="10" stroke="#175ce1" fill="#175ce11a" stroke-width="5" stroke-dasharray="13 8"/>
+              <circle cx="108" cy="37.5" r="22" fill="#175ce1"/>
+              <path stroke="#fff" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M93 38h30m-15-15v30m-15-15 5-5m-5 5 5 5m25-5-5-5m5 5-5 5m-10-20-5 5m5-5 5 5m-5 25-5-5m5 5 5-5"/>
+            </g>
+            <g transform="translate(282,539)"><rect width="49" height="49" rx="13" fill="#ff724c"/><text x="24.5" y="36" text-anchor="middle" font-family="Arial" font-weight="700" font-size="32">1</text></g>
+          </svg>
+          <button id="handle" aria-label="Move the blue destination with arrow keys or drag it" title="Move the destination" type="button"></button>
+        </div>
+        <p class="tip" id="tip" aria-live="polite">Drag the blue box to show where the button goes.</p>
+        <div class="note"><span>1</span><input id="instruction" maxlength="130" aria-label="Edit this sample instruction" value="Move See trips under the trip length."></div>
+        <button class="save" id="sample">Save this review <span>↓</span></button>
+        <noscript>Enable JavaScript to move the sample box and save your example.</noscript>
+      </div>
+    </section>
+    <section id="editor">
+      <div class="eyebrow">The editor</div>
+      <h2>One note can span screens.</h2>
+      <p>Connect the source and destination, reuse a note on several images, or compare the result with the original.</p>
+      <a class="shot" href="editor.png" aria-label="Open the full-size editor screenshot"><img src="editor.png" loading="lazy" alt="Annotator Desk with a numbered change list and a marked travel page"></a>
+    </section>
+    <section class="download" id="download">
+      <div>
+        <p class="eyebrow">Version 1.0.0</p>
+        <h2>Start a review.</h2>
+        <p>Free for personal and commercial use. Your recipients only need a browser.</p>
+        <a class="source" data-link="releases">Release notes and checksums ↗</a>
+      </div>
+      <div class="downloads">
+        <article>
+          <h3>Chrome</h3>
+          <p>Extract the ZIP. Open <code>chrome://extensions</code>, enable Developer mode, choose <b>Load unpacked</b> and select the folder. This is a manual install.</p>
+          <a class="cta" data-link="chrome">Chrome ZIP <span>↓</span></a>
+        </article>
+        <article>
+          <h3>Windows x64</h3>
+          <p>Extract the whole folder and run <b>Start Annotator Desk.cmd</b>. This portable build is unsigned. Follow your device’s software policies.</p>
+          <a class="cta" data-link="windows">Windows ZIP <span>↓</span></a>
+        </article>
+      </div>
+    </section>
+    <section id="faq">
+      <h2>Good to know</h2>
+      <details><summary>Does the reviewer need the app?</summary><p>No. Choose <b>Save review</b> in Lists for a browser-readable HTML file. If a client cannot accept HTML, open it and print to PDF. Send an editable ZIP only when you want to share the source images too.</p></details>
+      <details><summary>What goes into an export?</summary><p>The review contains marked images, screenshot names, the list name and written feedback. Editable ZIPs include full original images, web locations and review history. Blur is a visual effect. Remove sensitive information before capturing.</p></details>
+      <details><summary>Can I pick this up on a different computer?</summary><p>Yes. Export a ZIP and use Open ZIP on the other computer. Chrome and Windows have separate local libraries. No automatic cloud sync is involved.</p></details>
+      <details><summary>What does this demo collect?</summary><p>This sample runs in the page with no analytics or upload. It uses a fictional travel page, and your example note resets when you reload. The web host receives normal page requests.</p></details>
+    </section>
+  </main>
+  <footer><a class="logo" href="./"><img src="mark.svg" alt="">Annotator Desk</a><nav aria-label="More"><a data-link="privacy">Privacy</a><a data-link="issues">Report a bug ↗</a><a data-link="license">MIT license</a></nav></footer>
+</body>
+</html>

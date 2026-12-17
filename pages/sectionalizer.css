@@ -1,0 +1,24 @@
+main { grid-template-columns: minmax(0,1fr) clamp(186px,18vw,315px); grid-template-rows: minmax(0,1fr); }
+#hint { font-size: 13px; color: var(--muted); }
+#viewport { position: relative; }
+#remaining { margin: 0 auto; position: relative; overflow: hidden; cursor: crosshair; display: none; background: #fff; }
+#pageImage { position: absolute; left: 0; top: 0; width: 100%; transform-origin: top left; }
+#pageImage img { position: absolute; left: 0; width: 100%; display: block; pointer-events: none; }
+#cutLine {
+  position: absolute; left: 0; right: 0; height: 2px; background: #ff714e;
+  box-shadow: 0 0 0 1px #fff8; pointer-events: none; z-index: 2;
+}
+#cutLine span { position: absolute; right: 8px; bottom: 6px; padding: 5px 9px; background: var(--accent); color: var(--accent-ink); border-radius: 6px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+#status { max-width: 540px; margin: 65px auto; text-align: center; line-height: 1.7; color: var(--muted-strong); }
+#count { color: var(--accent-bright); margin-left: 5px; }
+.section { margin: 0 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-raised); overflow: hidden; }
+.section img { width: 100%; max-height: 170px; object-fit: contain; background: var(--bg); display: block; }
+.section p { padding: 8px; color: var(--muted-strong); font-size: 12px; text-align: center; }
+#toast { position: fixed; bottom: 20px; left: 20px; max-width: 70vw; padding: 12px 18px; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 8px; font-size: 13px; z-index: 5; }
+@media(max-width:760px) {
+  main { grid-template-columns: minmax(0,1fr) 122px; }
+  aside { padding: 8px; }
+  #hint { order: 3; width: 100%; font-size: 12px; }
+  .actions { gap: 3px; }
+  #count { margin-left: 2px; }
+}

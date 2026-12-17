@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lists · Annotator Desk</title>
+    <link rel="stylesheet" href="common.css" />
+    <link rel="stylesheet" href="queue.css" />
+  </head>
+  <body>
+    <main class="lists-shell">
+      <header class="lists-header">
+        <h1 class="brand"><img src="../icons/mark.svg" alt=""/>Annotator Desk</h1>
+        <div class="header-actions">
+          <button id="openArchiveButton" class="button ghost" data-icon="upload" type="button" title="Open an Annotator ZIP" aria-label="Open ZIP"><span>Open ZIP</span></button>
+          <input id="archiveFile" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden />
+          <button id="openImages" class="button" data-icon="image" type="button" title="Open images in a new draft" aria-label="Open images"><span>Images</span></button>
+          <input id="imageFiles" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" multiple hidden />
+          <button id="closeButton" type="button" data-icon="close" data-symbol>Close</button>
+        </div>
+      </header>
+      <div class="workspace-grid">
+        <div class="library-rail">
+          <div class="rail-header">
+            <h2>Lists</h2>
+            <button id="newListButton" data-icon="plus" data-symbol type="button">New list</button>
+          </div>
+          <nav id="listTabs" class="list-tabs" aria-label="Annotation lists"></nav>
+          <section id="draftRecovery" class="draft-recovery" aria-label="Recoverable drafts" hidden>
+            <div class="rail-header"><h2>Drafts</h2><span id="draftCount"></span></div>
+            <div id="draftList" class="draft-list"></div>
+          </section>
+        </div>
+        <section class="list-workspace">
+          <header class="active-list-header">
+            <div class="list-info">
+              <div class="name-tools">
+                <input id="listName" class="list-name" maxlength="100" aria-label="List name" />
+                <button id="renameButton" data-icon="edit" data-symbol type="button">Rename</button>
+                <button id="deleteListButton" class="danger" type="button" data-icon="trash" data-symbol title="Delete list" aria-label="Delete list">Delete</button>
+              </div>
+              <p id="listMeta"></p>
+            </div>
+            <div class="active-list-actions">
+              <button id="saveReview" class="button" type="button" title="Save marked images and notes in one offline HTML file" data-icon="review" disabled><span>Save review</span></button>
+              <button id="exportButton" class="button" data-icon="download" type="button" title="Save an editable ZIP including originals. Keep all items." disabled><span>Export ZIP</span></button>
+              <button disabled title="Save ZIP with originals, copy summary and clear the list" id="completeListButton" class="button primary" type="button" data-icon="check"><span>Complete</span></button>
+            </div>
+          </header>
+          <div id="searchBar" class="search-bar" hidden>
+            <div class="search-field">
+              <input id="searchNotes" type="search" placeholder="Find in this list" aria-label="Find in this list" />
+              <span id="searchCount" role="status"></span>
+              <button type="button" id="resetSearch" data-symbol data-icon="close" hidden>Clear search</button>
+            </div>
+            <div class="layout-switch" role="group" aria-label="List layout">
+              <button id="tiles" data-icon="tiles" data-symbol aria-pressed="true" type="button">Card view</button>
+              <button id="rows" data-icon="list" data-symbol aria-pressed="false" type="button">Row view</button>
+            </div>
+          </div>
+          <p id="zipNotice" class="zip-notice" hidden>Save review includes marked images and notes. ZIPs also contain originals, even after cropping or blur.</p>
+          <p id="noMatches" hidden>No matches</p>
+          <section id="emptyList" class="empty-list" hidden>
+            <div class="blank-art" aria-hidden="true"><span></span><img src="../icons/mark.svg" alt=""/></div>
+            <h2>This list is empty</h2>
+            <p>Drop images here or paste with <kbd>Ctrl</kbd> + <kbd>V</kbd></p>
+            <button id="emptyImages" class="button" type="button" data-icon="image">Open images</button>
+          </section>
+          <section id="noteList" class="note-list" aria-label="List items"></section>
+        </section>
+      </div>
+    </main>
+
+    <template id="listTabTemplate">
+      <button class="list-tab" type="button">
+        <span class="tab-name"></span>
+        <span class="tab-count"></span>
+      </button>
+    </template>
+
+    <template id="noteTemplate">
+      <article class="note-card">
+        <button class="thumbnail-button" type="button" title="Open screenshot">
+          <img class="note-thumbnail" loading="lazy" decoding="async" alt="" />
+          <span class="note-number"></span>
+          <span class="shot-count"></span>
+        </button>
+        <div class="note-content">
+          <div class="note-source">
+            <a class="note-link" target="_blank" rel="noreferrer"></a>
+            <span class="note-captured"></span>
+          </div>
+          <p class="note-comment"></p>
+          <div class="note-actions">
+            <button class="move-up" type="button" data-icon="up" data-symbol>Move up</button>
+            <button class="move-down" type="button" data-icon="down" data-symbol>Move down</button>
+            <button class="edit-button" type="button" data-icon="edit" data-symbol title="Edit overall note">Edit</button>
+            <button class="delete-button danger" type="button" data-icon="trash" data-symbol title="Delete item">Delete</button>
+            <button class="reopen-button button compact" type="button" data-icon="copy" title="Open an editable copy and keep the saved item">Edit copy</button>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <dialog id="nameDialog" class="name-dialog">
+      <form id="nameForm" method="dialog">
+        <h2 id="nameDialogTitle">New list</h2>
+        <label class="field">
+          <span>Name</span>
+          <input id="nameInput" maxlength="100" autocomplete="off" placeholder="Design review" />
+        </label>
+        <div class="dialog-actions">
+          <button id="cancelNameButton" class="button ghost" type="button">Cancel</button>
+          <button id="saveNameButton" class="button primary" type="submit">Create</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="editDialog" class="name-dialog" aria-labelledby="editHeading">
+      <form class="edit-form">
+        <h2 id="editHeading">Edit note</h2>
+        <label class="field"><span id="editLabel"></span><textarea class="edit-comment" maxlength="2000"></textarea></label>
+        <p id="editError" role="alert" hidden></p>
+        <div class="edit-actions">
+          <button class="button ghost compact cancel-edit" type="button">Cancel</button>
+          <button class="button primary compact save-edit" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="imageDialog" class="image-dialog" aria-labelledby="dialogTitle">
+      <div class="dialog-heading">
+        <span id="dialogTitle" aria-live="polite"></span>
+        <button id="prevShot" data-icon="previous" data-symbol aria-label="Previous screenshot" title="Previous screenshot (←)">←</button>
+        <button id="nextShot" data-icon="next" data-symbol aria-label="Next screenshot" title="Next screenshot (→)">→</button>
+        <button class="button compact" id="previewBase" aria-pressed="false" title="Show the unmarked base image">Base</button>
+        <button class="button compact" id="actualSize" aria-pressed="false" title="Toggle actual pixels">100%</button>
+        <button id="closeImageButton" data-icon="close" data-symbol type="button" aria-label="Close preview">×</button>
+      </div>
+      <div class="dialog-image-shell">
+        <img id="dialogImage" alt="" />
+      </div>
+      <p id="previewNote"></p>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="queue.js"></script>
+  </body>
+</html>
