@@ -1,3 +1,4 @@
+import {checkQuickReview} from './quick-review.mjs';
 import { chromium } from 'playwright';
 import { readFile, mkdir } from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -54,4 +55,5 @@ try{
   await page.click('#reset');assert(Math.abs((await handle.boundingBox()).x-start.x)<1);
   assert.deepEqual(errors,[]);
   console.log('PASS demo on six viewport sizes, interactive move, reset and real offline download');
+  await checkQuickReview(browser,url,output);
 }finally{await browser.close();if(!live)server.close();}

@@ -1,5 +1,9 @@
 # Changelog
 
+## Website · December 2026
+
+- Start a one-image review in a phone or desktop browser. Mark changes with touch, keyboard or pointer, undo edits and save an offline HTML file. This website update leaves the Chrome and Windows 1.0.0 packages unchanged.
+
 ## 1.0.0
 
 First public release of Annotator Desk for Chrome and Windows x64.

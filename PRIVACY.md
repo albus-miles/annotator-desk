@@ -24,4 +24,6 @@ Chrome uses activeTab and scripting for capture, element selection and scrolling
 
 Remove individual items in Lists and discard unneeded drafts. Back up anything important first. Removing the extension or clearing its site data can remove the local library. To remove Windows data, close the app and delete only its Annotator Desk profile folder from your application data. Exported files, clipboard history and any external screenshot folder are separate.
 
-The public demo is a static sample. The hosting provider receives normal web requests. Do not put sensitive screenshots, private ZIPs, tokens or personal data in public issues.
+The public website runs the sample and Quick review in the browser. Quick review can open one image from your device or clipboard. The page does not send the image, notes or file name to a server or save a local project. It uses a generic name for the downloaded review and redraws the marked pixels without the file metadata. The image and text you put into the review remain visible. Browser history, restored tabs, your clipboard and downloaded files can persist under your own settings. Save before leaving this tab. The hosting provider receives normal requests for the page and its assets.
+
+Do not put sensitive screenshots, private ZIPs, tokens or personal data in public issues.

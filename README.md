@@ -6,7 +6,13 @@ Capture a page or a display. Mark exactly what should move, change or disappear.
 
 ## Try it
 
-Try the interactive sample in the repository’s **About** link, or [download Chrome and Windows builds](../../releases/latest). No account is required.
+Open the website in the repository’s **About** link. Choose **Start a review** to mark your own screenshot in a desktop or mobile browser. No account or install is required.
+
+For capture tools, multi-screen reviews and saved drafts, [download Chrome and Windows builds](../../releases/latest).
+
+### Quick review in a browser
+
+Open, drop or paste one PNG, JPEG or WebP up to 24 MiB. Draw a box, mark a removal or pair a move with its destination. Write a note for each change and choose **Save review**. Review the downloaded HTML file before sharing it. Images over 9 megapixels or 8,192 pixels per side are scaled to fit the browser editor. Work stays in this tab, so save before leaving.
 
 ![The editor showing a move, matching numbers and a travel page](docs/editor.png)
 
