@@ -14,6 +14,12 @@ Open the browser editor from the **About** link, or [download the Chrome and Win
 
 The arrow beside **Copy context** lets you save a PNG or copy text only. Coordinates start at the top left of each screenshot and use image pixels. Screen scaling can make them differ from CSS pixels. Your project and any unrelated code stay outside the image.
 
+## Try an edit on a working project
+
+Open **Examples** on the project website. Six small projects include the original HTML, a screenshot exported by Annotator Desk and an implemented result. Try holding Space over the terrain, rotating the steel sculpture, or changing the same button at three breakpoints.
+
+Choose **Before**, **Marked PNG** and **Result** to inspect the change. Download the starter HTML and paste the context PNG into your coding chat to try it yourself. The example page only delivers the files. It never contacts a model.
+
 ## Choose the output
 
 | Action | What you get |

@@ -1,5 +1,9 @@
 # Changelog
 
+## Website updates
+
+- Compare the original, the marked PNG and a working implementation for six coding examples. Copy a direct link or download a standalone starter to try the edit in your own project.
+
 ## 1.1.1
 
 - Put mixed desktop, tablet and phone screenshots in compact rows. A shared instruction now appears once in the copied image and text with each numbered target and its coordinates. Separately written notes remain separate.

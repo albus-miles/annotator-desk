@@ -1,3 +1,4 @@
+import {checkExamples} from './examples-smoke.mjs';
 import {checkQuickReview} from './quick-review.mjs';
 import { chromium } from 'playwright';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -12,7 +13,8 @@ await mkdir(output,{recursive:true});
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{
   try{
-    const file=path.resolve(site,req.url==='/'?'index.html':'.'+req.url);
+    const name=new URL(req.url, 'http://127.0.0.1').pathname;
+    const file=path.resolve(site,name==='/'?'index.html':'.'+name);
     if (!file.startsWith(site+path.sep) || !types[path.extname(file)])throw Error('Unknown file');
     const bytes=await readFile(file);
     res.writeHead(200,{'Content-Type':types[path.extname(file)]});res.end(bytes);
@@ -65,4 +67,5 @@ try{
   assert.deepEqual(errors,[]);
   console.log('PASS demo on six viewport sizes, interactive move, reset, copy and real PNG download');
   await checkQuickReview(browser,url,output);
+  await checkExamples(browser,url,output);
 }finally{await browser.close();if(!live)server.close();}

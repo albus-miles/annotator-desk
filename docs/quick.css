@@ -135,3 +135,5 @@ dialog::backdrop{background:#1011159c}
   .files #choose{padding:0 8px}
   #copyContext{font-size:13px;padding-inline:6px}
 }
+
+@media(max-width:730px){header nav a{display:none}}

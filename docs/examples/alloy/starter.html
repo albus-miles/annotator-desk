@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alloy | Light study</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;display:grid;place-items:center;background:#080a0e;min-height:100svh;overflow:hidden}
+canvas{display:block;width:min(100vw,100vh);height:auto;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+</style>
+<canvas width="1200" height="1200" tabindex="0" aria-label="A rotating steel sculpture with illuminated seams. Drag to orbit or press Space to pause."></canvas>
+<script type="module">
+// Closed trefoil with a moving orthogonal frame and machined edges.
+function createAlloy(canvas){
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true});
+  if(!gl){
+    const note=document.createElement('p');
+    note.textContent='This example needs WebGL 2. You can still view the marked PNG.';
+    note.style.cssText='max-width:26ch;font:24px/1.4 system-ui;color:#e6e7eb;text-align:center';
+    canvas.replaceWith(note);
+    return ()=>{};
+  }
+  function program(vs,fs){
+    const out=gl.createProgram();
+    for(const [kind,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+      const s=gl.createShader(kind);
+      gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+src);
+      gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(out,s);
+    }
+    gl.linkProgram(out);
+    if(!gl.getProgramParameter(out,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(out));
+    return out;
+  }
+  const bg=program(`
+    out vec2 p;
+    void main(){p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}
+  `,`
+    in vec2 p;out vec4 rgba;
+    void main(){
+      vec2 r=p-vec2(.25,.36);
+      vec3 v=vec3(.027,.032,.044)+vec3(.075,.086,.12)*exp(-1.77*dot(r,r));
+      vec2 s=(p+vec2(.0,.82))*vec2(2.23,22.);
+      v+=vec3(.084,.083,.085)*exp(-dot(s,s));
+      rgba=vec4(v+fract(sin(dot(gl_FragCoord.xy,vec2(32.56,82.351)))*14538.4)*.009,1.);
+    }
+  `);
+  const metal=program(`
+    layout(location=0)in vec3 pos;
+    layout(location=1)in vec3 normal;
+    layout(location=2)in vec2 param;
+    uniform vec3 orient;
+    out vec3 world, n;
+    out vec2 uv;
+    mat2 turn(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+    vec3 rotate(vec3 v){
+      v.xy=turn(orient.x)*v.xy;
+      v.yz=turn(orient.y)*v.yz;
+      v.xz=turn(orient.z)*v.xz;
+      return v;
+    }
+    void main(){
+      world=rotate(pos);
+      n=rotate(normal);
+      uv=param;
+      float w=1.-world.z/12.0;
+      gl_Position=vec4((world.xy-vec2(0.,.08))*.240,-world.z*.14,w);
+    }
+  `,`
+    in vec3 world, n;
+    in vec2 uv;
+    out vec4 rgba;
+    uniform vec3 glow;
+    float slot(float d,float width,float blur){return 1.-smoothstep(width,width+blur,abs(d));}
+    float highlight(vec3 ray,vec3 axis,float sharp){return pow(max(0.,dot(ray,normalize(axis))),sharp);}
+    void main(){
+      vec3 N=normalize(n);
+      vec3 eye=normalize(vec3(0.,0.,12.)-world);
+      vec3 ray=reflect(-eye,N);
+      float ndv=clamp(dot(N,eye),0.,1.);
+      float edge=pow(1.-ndv,3.);
+      float grain=fract(sin(dot(gl_FragCoord.xy,vec2(47.3,17.83)))*927.4);
+      float g=abs(fract(uv.x+.5)-.5);
+      float lit=slot(g,.044,.015);
+      float cavity=smoothstep(.072,.135,g);
+      float spec=slot(ray.x+ray.y*.57+.13,.19,.12)*smoothstep(-.58,.3,ray.y);
+      float horizon=slot(ray.y+.55,.052,.048);
+      float bounce=slot(ray.y+.83,.035,.104);
+      float wash=highlight(ray,vec3(-.84,1.,.30),4.);
+      vec3 skylight=vec3(.67,.76,.9);
+      vec3 steel=vec3(.037,.043,.051)+vec3(.10,.116,.133)*smoothstep(-.89,.72,ray.y);
+      steel+=skylight*(spec*.92+wash*.69+horizon*.28+bounce*.12);
+      steel+=vec3(.99,.935,.84)*highlight(ray,vec3(.85,.8,-.42),9.)*1.35;
+      steel+=vec3(.6,.72,.92)*highlight(ray,vec3(-1.,.03,-.2),26.)*1.4;
+      steel+=vec3(.92,.98,1.)*slot(ray.x-.82,.014,.031)*.48;
+      steel+=vec3(.7,.78,.94)*edge*.68;
+      steel*=.66+.34*smoothstep(-1.8,1.78,world.z);
+      float ridge=1.-smoothstep(.0,.12,abs(g-.132));
+      float flank=smoothstep(.155,.21,g)*(1.-smoothstep(.24,.31,g));
+      float thread=smoothstep(.01,.045,abs(fract(uv.x*12.)-.5));
+      steel*=mix(1.,.83+.17*thread,flank);
+      steel*=.946+.078*grain;
+      steel+=ridge*.26*pow(1.-abs(g-.138),16.);
+      steel*=1.-.72*slot(g-.168,.003,.009);
+      steel+=.25*slot(g-.192,.004,.005);
+      float stripe=slot(abs(fract(uv.y*6.)-.5),.008,.016);
+      steel*=1.-stripe*.085;
+      vec3 dark=vec3(.014,.019,.024);
+      vec3 col=mix(dark,steel,cavity);
+      float power=.75+.25*sin(uv.x*1.0472);
+      col+=glow*(lit*1.21+.45*exp(-g*12.))*power*(1.-smoothstep(.11,.161,g));
+      col+=lit*vec3(.15);
+      col+=vec3(.009)*grain;
+      col=mix(col,vec3(.062,.066,.081),.17*smoothstep(0.,2.5,-world.z));
+      rgba=vec4(col,1.);
+    }
+  `);
+  const tau=2*Math.PI;
+  const norm=v=>{const f=Math.hypot(...v);return v.map(x=>x/f);};
+  function cross([a,b,c],[d,e,f]){return [b*f-c*e,c*d-a*f,a*e-b*d];}
+  const curve=t=>[Math.sin(t)+2*Math.sin(2*t),Math.cos(t)-2*Math.cos(2*t),-Math.sin(3*t)*1.19];
+  const sample=(u,v)=>{
+    const a=u*tau,b=v*tau;
+    const p=curve(a),pt=curve(a+.0001);
+    const T=norm(pt.map((x,i)=>x-p[i]));
+    const B=norm(cross(T,[0,0,1])),N=cross(T,B);
+    const radius=.556+.023*Math.cos(6*a);
+    const d=B.map((x,i)=>x*Math.cos(b)+N[i]*Math.sin(b));
+    const x=p.map((x,i)=>x+d[i]*radius);
+    return [x,d];
+  };
+  const length=400,side=60,repeat=36;
+  const stream=new Float32Array((length+1)*(side+1)*8);
+  const faces=new Uint32Array(length*side*6);
+  let i=0,j=0;
+  for(let a=0;a<=length;a++)for(let b=0;b<=side;b++){
+    const u=a/length,v=b/side;
+    const [p,n]=sample(u,v);
+    stream.set([...p,...n,u*repeat,v],i);i+=8;
+    if(a<length&&b<side){
+      const v0=a*(side+1)+b,k=v0+side+1;
+      faces.set([v0,k,v0+1,v0+1,k,k+1],j);j+=6;
+    }
+  }
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,stream,gl.STATIC_DRAW);
+  for(let a=0;a<3;a++){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,a===2?2:3,gl.FLOAT,false,32,a*12);}
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,faces,gl.STATIC_DRAW);
+  const orient=gl.getUniformLocation(metal,'orient'),glow=gl.getUniformLocation(metal,'glow');
+  const stripRGB = [0.0, 0.55, 1.0];
+  return (t,spin=0,tilt=0)=>{
+    gl.viewport(0,0,canvas.width,canvas.height);
+    gl.clear(gl.DEPTH_BUFFER_BIT);
+    gl.disable(gl.DEPTH_TEST);gl.useProgram(bg);
+    gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.enable(gl.DEPTH_TEST);gl.useProgram(metal);
+    gl.uniform3f(orient,t*.215+.39,tilt-.19+.19*Math.sin(.54*t),spin+.35*Math.sin(.52*t));
+    gl.uniform3fv(glow,stripRGB);
+    gl.bindVertexArray(vao);gl.drawElements(gl.TRIANGLES,faces.length,gl.UNSIGNED_INT,0);
+  };
+}
+
+
+
+const canvas=document.querySelector('canvas');
+const draw=createAlloy(canvas);
+const stamp=new URL(location.href).searchParams.get('at');
+let last,clock=stamp===null?0:Number(stamp),playing=stamp===null,angle=0,tilt=0,grab;
+function loop(ms){
+ if(playing&&!grab)clock+=Math.min(.05,(ms-(last??ms))*.001);
+ last=ms;draw(clock,angle,tilt);window.ready=true;
+ if(stamp===null&&canvas.isConnected)requestAnimationFrame(loop);
+}
+canvas.onpointerdown=e=>{grab={x:e.clientX,y:e.clientY,a:angle,b:tilt};canvas.setPointerCapture(e.pointerId);};
+canvas.onpointermove=e=>{if(!grab)return;angle=grab.a+(e.clientX-grab.x)*.009;tilt=grab.b+(e.clientY-grab.y)*.008;draw(clock,angle,tilt);};
+canvas.onlostpointercapture=()=>grab=null;
+window.onkeydown=e=>{if(!e.repeat&&e.code==='Space'){e.preventDefault();playing=!playing;}};
+requestAnimationFrame(loop);
+
+</script>
+</html>

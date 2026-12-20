@@ -105,3 +105,20 @@ details a{text-decoration:underline}
   .demo{padding:0 8px 8px}#copy{gap:8px}.tip{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+
+#examples{border-top:1px solid var(--line);padding:clamp(45px,5vw,80px) 0}
+.cases-heading,.cards span{display:flex;justify-content:space-between;gap:16px;align-items:center}
+#examples p{max-width:620px;margin:20px 0 33px;color:#afb2bb;letter-spacing:-.019em;font-size:clamp(17px,1.44vw,22px)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.6vw,23px)}
+.cards a{overflow:hidden;border:1px solid #33363b;border-radius:17px;background:#18191d}
+.cards a:hover{border-color:#8f929b}
+.cards img{display:block;width:100%;height:auto;object-fit:cover;background:#0a0c0f}
+.cards span{font-size:clamp(16px,1.43vw,22px);padding:16px 21px;font-weight:610;letter-spacing:-.035em}
+.cards i{font-style:normal;font-size:19px;color:#b9bfcb}
+@media(max-width:860px){.cards span{font-size:15px;padding:12px;gap:5px}.cases-heading{align-items:baseline;flex-wrap:wrap}}
+@media(max-width:620px){
+ #examples{padding-block:37px}.cases-heading{display:grid;gap:11px}
+ .cards{grid-template-columns:1fr}.cards a{display:grid;grid-template-columns:31% 1fr;align-items:center;border-radius:12px}
+ .cards span{padding:14px;font-size:16px}
+ #examples p{margin:16px 0 21px;font-size:16px}
+}

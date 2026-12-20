@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0c0d10">
+  <meta name="description" content="Try six real UI edits. See the original, the screenshot with exact instructions and the running result. Download a starter to try with your coding model.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; frame-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta property="og:title" content="Annotator Desk · Six working examples">
+  <meta property="og:description" content="Compare the screenshot, instructions and code result. Run the same task with your coding tool.">
+  <title>Working examples · Annotator Desk</title>
+  <link rel="stylesheet" href="examples.css">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <script type="module" src="examples.js"></script>
+</head>
+<body>
+  <header>
+    <a href="./" class="brand"><img src="mark.svg" alt="">Annotator Desk</a>
+    <nav aria-label="Site"><a href="./#download">Downloads</a><a class="button" href="quick.html">Open editor ↗</a></nav>
+  </header>
+  <main>
+    <nav id="cases" aria-label="Choose a coding example"></nav>
+    <section class="layout">
+      <article>
+        <div class="bar">
+          <div id="modes" role="group" aria-label="Compare stages">
+            <button data-view="starter">Before</button>
+            <button data-view="context">Marked PNG</button>
+            <button data-view="result" aria-pressed="true">Result</button>
+          </div>
+          <a id="expand" target="_blank" rel="noopener" aria-label="Open full size in another tab">Full size ↗</a>
+        </div>
+        <div id="stage" aria-label="Live example"></div>
+        <div class="under">
+          <p id="try"></p>
+          <button type="button" id="motion" hidden>Pause</button>
+          <select id="layout" aria-label="Choose viewport" hidden>
+            <option value="0">1120 px</option><option value="1">760 px</option><option value="2">420 px</option>
+          </select>
+        </div>
+      </article>
+      <aside>
+        <h1 id="title">Working examples</h1>
+        <p id="explain"></p>
+        <div id="instructions"></div>
+        <div id="actions">
+          <button class="button bright" id="copy">Copy context <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg></button>
+          <a id="save" class="button" download>Save PNG ↓</a>
+        </div>
+        <div id="feedback" role="status" aria-live="polite"></div>
+        <details id="how">
+          <summary>Try this with your coding model</summary>
+          <ol>
+            <li><a id="source" download>Download the starter HTML</a> and open it as a new project in your coding tool.</li>
+            <li>Paste the context image into the chat, or attach the saved PNG.</li>
+            <li>Ask the model to apply the numbered edits. Run the code and compare it with the example. Results vary by tool.</li>
+          </ol>
+        </details>
+        <div class="row"><button id="share">Copy example link</button><a href="quick.html">Try your screenshot ↗</a></div>
+      </aside>
+    </section>
+    <noscript>Enable JavaScript to run the examples.</noscript>
+  </main>
+  <footer>These examples load sample projects and images from this site. Each result is a working implementation. Copying the sample prepares a PNG locally. You choose what to send.</footer>
+</body>
+</html>
