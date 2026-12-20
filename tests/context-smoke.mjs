@@ -101,7 +101,7 @@ for (const single of [true, false]) {
       await writeFile(path.join(output, 'pair.png'), pair);
       assert.equal(await page.getByRole('tab').count(), 2);
       const guards = await page.evaluate(async () => {
-        const { contextPng, instructionText } = await import('../src/context-card.js');
+        const { contextPng, instructionText, contextLayout } = await import('../src/context-card.js');
         const sample = {
           screens: [{ width: 900, height: 500 }],
           rows: [
@@ -120,8 +120,60 @@ for (const single of [true, false]) {
           () => false,
           () => true,
         );
-        return { present, rejected };
+        const screens = [
+          { width: 1120, height: 708 },
+          { width: 760, height: 780 },
+          { width: 420, height: 830 },
+        ];
+        const rows = screens.map((s, i) => ({
+          number: i + 1,
+          text: 'Use current CSS.',
+          link: 'shared',
+          boxes: [{ screen: i + 1, x: i + 1, y: 1, width: 20, height: 10 }],
+        }));
+        const linked = instructionText({ screens, rows });
+        const individual = instructionText({ screens, rows: rows.map((r) => ({ ...r, link: null })) });
+        const changed = instructionText({
+          screens,
+          rows: rows.map((r) => ({ ...r, text: r.number === 3 ? 'Keep this.' : r.text })),
+        });
+        const layout = contextLayout(screens);
+        const bitmap = await contextPng({
+          screens: screens.map((shot, i) => ({
+            ...shot,
+            render: () => {
+              const canvas = Object.assign(document.createElement('canvas'), shot);
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = ['#ff0000', '#00ff00', '#0000ff'][i];
+              ctx.fillRect(0, 0, shot.width, shot.height);
+              return canvas;
+            },
+          })),
+          rows,
+        });
+        const img = await createImageBitmap(bitmap);
+        const canvas = Object.assign(document.createElement('canvas'), {
+          width: img.width,
+          height: img.height,
+        });
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        img.close();
+        const pixels = layout.frames.map((f) =>
+          Array.from(ctx.getImageData(f.left + f.width / 2, f.y + 65, 1, 1).data).slice(0, 3),
+        );
+        return { present, rejected, linked, individual, changed, layout, pixels };
       });
+      assert.equal(guards.linked.match(/Use current CSS\./g).length, 1);
+      assert.match(guards.linked, /Targets 1, 2, 3[\s\S]*#1\s+S1[\s\S]*#2\s+S2[\s\S]*#3\s+S3/);
+      assert.equal(guards.individual.match(/Use current CSS\./g).length, 3);
+      assert(guards.changed.includes('3. Keep this.'));
+      assert(guards.layout.frames.every((f) => f.y === 0 && f.left + f.width <= guards.layout.width));
+      assert.deepEqual(guards.pixels, [
+        [255, 0, 0],
+        [0, 255, 0],
+        [0, 0, 255],
+      ]);
       assert(guards.rejected && /From.*x 10.*To.*x 220/.test(guards.present));
     }
     assert.deepEqual(errors, []);

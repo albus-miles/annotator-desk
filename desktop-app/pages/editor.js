@@ -704,7 +704,7 @@ async function sendContext(mode) {
       ? {...region, options:{...options, destinationLabel:'screen S'+target}} : region);
     const boxes=shapes.filter(s=>s.groupId===region.groupId)
       .map(s=>({...s,screen:screenshots.findIndex(shot=>shot.id===s.screenshotId)+1}));
-    return {number:region.number,text,boxes};
+    return {number:region.number,text,boxes,link:options.changeId};
   });
   if (screens.some(s=>!s.width||!s.height)) {
     showToast('Open each screenshot once to finish loading it.');return;

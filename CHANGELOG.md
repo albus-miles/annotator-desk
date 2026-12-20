@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Put mixed desktop, tablet and phone screenshots in compact rows. A shared instruction now appears once in the copied image and text with each numbered target and its coordinates. Separately written notes remain separate.
+
 ## 1.1.0
 
 - Copy marked UI screenshots, numbered instructions and their pixel coordinates as one PNG. Use Ctrl+Shift+Enter from the editor, including while typing.

@@ -34,7 +34,7 @@ To update Chrome, replace the extracted files at the same path and use Reload on
 
 ## Larger changes
 
-Start with **Ctrl+Shift+Y** on a normal web page or select a display on Windows. Use **Apply elsewhere** to give multiple targets the same instruction or **Screen flow** to specify what a click should open.
+Start with **Ctrl+Shift+Y** on a normal web page or select a display on Windows. Use **Apply elsewhere** to give multiple targets the same instruction. Copy context prints that instruction once with all its target numbers and coordinates. **Screen flow** specifies what a click should open.
 
 Use **Add to List** to collect changes. **Export ZIP** keeps the list. **Complete** saves the archive, copies the numbered text and clears the exported items if unchanged. A model cannot open a file from its name alone. Attach the ZIP if supported, or extract the referenced images and include them with the instructions. Use **Review** to check the new UI against the original.
 
