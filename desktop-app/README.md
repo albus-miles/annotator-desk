@@ -2,6 +2,8 @@
 
 For Windows x64, extract the entire portable download. Run **Start Annotator Desk.cmd** or open **runtime/electron.exe**. Keep the folder together. No publisher signature or automatic updater is provided. Follow your device's software policies.
 
+**Copy context** puts the marked screenshots and instructions from the current draft in one PNG. Paste it into a coding chat or use the arrow for plain text and file output. Press **Ctrl+Shift+Enter** to copy without closing the editor.
+
 Pick a monitor by number and press Enter. Set a delay with the timer button. Escape cancels a countdown. Open, paste or drop images. Selecting several files together opens them in a new review. A single capture can join the active editor.
 
 The app keeps its library in a separate Annotator Desk profile. Updating the application folder does not migrate or erase that profile. See [Privacy](../PRIVACY.md) for exported files, recent history and clipboard behavior.

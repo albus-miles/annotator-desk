@@ -6,7 +6,7 @@ import { ZipArchive } from "../src/zip.js";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const workflowModules=['src/review-file.js','pages/ui.js','pages/card-list.js','pages/image-source.js','pages/workspace-controls.js',
+const workflowModules=['src/context-card.js','src/context-controls.js','src/review-file.js','pages/ui.js','pages/card-list.js','pages/image-source.js','pages/workspace-controls.js',
  'src/image-files.js','src/working-copy.js','src/annotation-render.js','src/duplicate.js','src/editor-drafts.js','src/import-archive.js','src/alignment.js','pages/alignment-controls.js','pages/grid-label-controls.js',
  'src/design-sessions.js','src/mockup-render.js','src/element-capture.js','src/item-order.js','src/quick-instructions.js',
  'pages/mockup.js','pages/review.js','pages/item-order-controls.js','pages/screenshot-name-controls.js','pages/quick-instruction-controls.js'];

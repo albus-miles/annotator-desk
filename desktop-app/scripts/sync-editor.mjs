@@ -65,6 +65,16 @@ editor = replaceFunction(editor, 'copyScreenshotFromMenu', `async function copyS
   try { await window.desktop.copyImage(await (await clipboardScreenshotPng(shot.baseBlob || shot.originalBlob)).arrayBuffer()); showToast(\`\${screenshotLabel(shot.id)} copied.\`); }
   catch (error) { showToast(error.message || 'Could not copy the screenshot.'); }
 }`);
+editor = replaceFunction(editor, 'transferContext', `async function transferContext(mode, data) {
+  if (mode === 'text') {
+    await window.desktop.copyText(instructionText(data));
+    return true;
+  }
+  const bytes=await (await contextPng(data)).arrayBuffer();
+  if (mode==='save') return Boolean(await window.desktop.saveImage(bytes));
+  await window.desktop.copyImage(bytes);
+  return true;
+}`);
 editor = replaceFunction(editor, 'copyAnnotatedFromMenu', `async function copyAnnotatedFromMenu() {
   const shot = screenshots.find(shot => shot.id === screenshotMenuTargetId); closeScreenshotMenu(); if (!shot) return;
   try { await window.desktop.copyImage(await (await annotatedScreenshotBlob(shot)).arrayBuffer()); showToast('Annotated screenshot copied.'); }

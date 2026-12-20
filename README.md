@@ -1,14 +1,29 @@
 # Annotator Desk
 
-**Show the change. Send one file.** Turn screenshots into a numbered review that anyone can open in a browser.
-
-Capture a page or a display. Mark exactly what should move, change or disappear. Save a single offline review for your client, or send an editable ZIP to the person doing the next pass.
+**Visual context for coding models.** Mark a control, show where it should go and paste one image into your coding chat. The numbered instructions and pixel coordinates travel with the screenshot.
 
 ## Try it
 
-Try the interactive sample in the repository’s **About** link, or [download Chrome and Windows builds](../../releases/latest). No account is required.
+Open the browser editor from the **About** link, or [download the Chrome and Windows apps](../../releases/latest). Everything runs locally. No account or API key is required.
 
-![The editor showing a move, matching numbers and a travel page](docs/editor.png)
+1. Open, drop or paste a screenshot. In the apps you can also capture a page or display.
+2. Choose **Move**. Box a control, then draw its new position. Write a constraint such as *Keep Space to play.*
+3. Press **Ctrl+Shift+Enter** or choose **Copy context**. Paste the PNG into an image-capable coding chat with your project open. Ask the model to implement the marked edit.
+
+![Move the audio transport from below the waveform to the top bar, keeping the Space shortcut](docs/editor.png)
+
+The arrow beside **Copy context** lets you save a PNG or copy text only. Coordinates start at the top left of each screenshot and use image pixels. Screen scaling can make them differ from CSS pixels. Your project and any unrelated code stay outside the image.
+
+## Choose the output
+
+| Action | What you get |
+|---|---|
+| Copy context | One PNG containing the marked screens in the open draft, instructions and coordinates. The draft stays open. |
+| Copy instructions | Plain text with numbered edits, screen dimensions and target rectangles. |
+| Complete | An editable ZIP including focused references. The clipboard gets a list of instructions and the filenames to use. |
+| Save review | A standalone HTML snapshot you can read offline. |
+
+The browser editor accepts one PNG, JPEG or WebP up to 24 MiB. It scales images larger than nine megapixels or 8,192 pixels on either side. Save a file before closing the tab. The apps can fit up to four screenshots in one context PNG. For large drafts, use the ZIP.
 
 ## Install
 
@@ -17,18 +32,19 @@ Try the interactive sample in the repository’s **About** link, or [download Ch
 
 To update Chrome, replace the extracted files at the same path and use Reload on the extension card after saving your work. On Windows, close the app and extract the next release into a fresh folder. Back up important reviews as ZIPs first.
 
-## A first review
+## Larger changes
 
-1. In Chrome, click the extension icon or press **Ctrl+Shift+Y** on a regular web page. On Windows, select a display and press **Enter**. Either app can also start with images in Lists.
-2. Draw a box and write a note. For a move, mark the source and the destination. **Apply elsewhere** lets more than one target share the same instruction.
-3. Use **Add to List** and open Lists. **Save review** creates a read-only HTML file. **Export ZIP** keeps your editable list. **Complete** saves an editable ZIP, copies a summary and clears the exported items if they have not changed.
+Start with **Ctrl+Shift+Y** on a normal web page or select a display on Windows. Use **Apply elsewhere** to give multiple targets the same instruction or **Screen flow** to specify what a click should open.
 
-**Sharing matters.** Editable archives contain original images even when you crop or blur them. For recipients who need just the marked images and notes, use Save review. Blur is not secure redaction. [Read the privacy guide](PRIVACY.md).
+Use **Add to List** to collect changes. **Export ZIP** keeps the list. **Complete** saves the archive, copies the numbered text and clears the exported items if unchanged. A model cannot open a file from its name alone. Attach the ZIP if supported, or extract the referenced images and include them with the instructions. Use **Review** to check the new UI against the original.
+
+Editable ZIPs contain originals even after cropping or blurring. Inspect the screenshot and output before sharing. [Read the privacy guide](PRIVACY.md).
 
 ## Useful controls
 
 | Action | Shortcut |
 |---|---|
+| Copy context from the editor | Ctrl+Shift+Enter |
 | Select, box, move, remove | V, B, M, R |
 | Measure, crop, fit | D, C, F |
 | Pan and zoom | Space-drag, Ctrl-wheel |
@@ -49,7 +65,7 @@ The editor stores geometry in source-image pixels. It uses SVG for the live over
 
 - Browser tests exercise scrolling capture, cropped originals, multiple screens, review export and draft recovery.
 - Windows tests use isolated profiles and validate native image capture, clipboard handling, multiple files and cross-window changes.
-- Run `npm run test:site` for the demo at six viewport widths. It uses the same annotation renderer and offline export as the app. Run `node scripts/site-assets.mjs` after changing these modules.
+- Run `npm run test:site` for the interactive example at six widths and browser editor at nine widths. It uses the same annotation renderer and offline export as the app. Run `node scripts/site-assets.mjs` after changing these modules.
 - Run `npm run test:workspace` for the 60-note editing fixture. It checks that ordinary edits retain unchanged notes and overlays. Timings depend on the machine.
 
 ## License

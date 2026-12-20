@@ -194,10 +194,21 @@
 
           <footer class="panel-footer">
             <p id="originalNotice" hidden>ZIPs include originals, even after cropping or blur.</p>
+            <div class="context-actions">
+              <button type="button" id="copyContext" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter" title="Copy every screen in this draft with instructions as a PNG (Ctrl+Shift+Enter)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg>
+                <span>Copy context</span><small id="contextCount" hidden></small>
+              </button>
+              <button type="button" id="moreContext" aria-label="More export options" aria-expanded="false" aria-controls="contextMenu" title="More export options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+              <div id="contextMenu" hidden>
+                <button type="button" data-mode="text">Copy instructions</button>
+                <button type="button" data-mode="save">Save context PNG</button>
+              </div>
+            </div>
             <div class="panel-actions">
               <div class="primary-actions">
                 <button id="addToListButton" class="button" data-icon="plus" type="button">Add to List</button>
-                <button id="completeButton" class="button primary" title="Save ZIP with originals, copy the summary and clear the list (Ctrl+Enter)" type="button">Complete</button>
+                <button id="completeButton" class="button" title="Save a ZIP with originals and focused references, copy instructions and clear the list (Ctrl+Enter)" type="button">Complete</button>
               </div>
               <button id="discardButton" class="button ghost discard-action danger" type="button" data-icon="trash" data-symbol title="Discard draft">Discard</button>
             </div>
@@ -231,6 +242,7 @@
           <div>Group <kbd>Ctrl + G</kbd></div><div>Find <kbd>Ctrl + F</kbd></div>
           <div>Undo <kbd>Ctrl + Z</kbd></div><div>Redo <kbd>Ctrl + Shift + Z</kbd></div>
           <div>Reorder <kbd>Alt + ← / →</kbd></div><div>Next image <kbd>]</kbd></div>
+          <div>Copy context <kbd>Ctrl + Shift + Enter</kbd></div>
           <div>Previous image <kbd>[</kbd></div><div>Complete <kbd>Ctrl + Enter</kbd></div>
         </div>
       </form>

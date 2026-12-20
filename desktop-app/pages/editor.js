@@ -8,6 +8,8 @@ import {
   saveNote,
   setActiveSession
 } from "../src/db.js";
+import { contextPng, instructionText, copyContextImage, downloadContext } from '../src/context-card.js';
+import { connectContextControls } from '../src/context-controls.js';
 import { exportList } from "../src/export.js";
 import { intentInstruction, combinedInstruction } from "../src/intent.js";
 import {icon, iconButton} from './ui.js';
@@ -673,6 +675,57 @@ async function annotatedScreenshotBlob(shot) {
   }
 }
 
+async function transferContext(mode, data) {
+  if (mode === 'text') {
+    await window.desktop.copyText(instructionText(data));
+    return true;
+  }
+  const bytes=await (await contextPng(data)).arrayBuffer();
+  if (mode==='save') return Boolean(await window.desktop.saveImage(bytes));
+  await window.desktop.copyImage(bytes);
+  return true;
+}
+
+async function sendContext(mode) {
+  if (savedNote || restoringHistory || interaction || renderingScreenshot || workflowBusy) return;
+  if (cropRect || redrawTarget) {showToast('Finish the crop or redraw first.');return;}
+  const validated = validateAnnotation();
+  if (!validated) return;
+  const numbers = annotationNumbers();
+  const screens = screenshots.map(shot => ({
+    width:shot.width, height:shot.height,
+    render:() => imageSource.use(shot.baseBlob || shot.originalBlob, image =>
+      renderAnnotationImage(image, shapes.filter(s=>s.screenshotId===shot.id),regionOptions,numbers))
+  }));
+  const rows=validated.regions.map(region=>{
+    const options=region.options;
+    const target=screenshots.findIndex(s=>s.id===options.destinationScreenshotId)+1;
+    const text=intentInstruction(region.type==='navigate'
+      ? {...region, options:{...options, destinationLabel:'screen S'+target}} : region);
+    const boxes=shapes.filter(s=>s.groupId===region.groupId)
+      .map(s=>({...s,screen:screenshots.findIndex(shot=>shot.id===s.screenshotId)+1}));
+    return {number:region.number,text,boxes};
+  });
+  if (screens.some(s=>!s.width||!s.height)) {
+    showToast('Open each screenshot once to finish loading it.');return;
+  }
+  const focused=document.activeElement;
+  renderingScreenshot=true;
+  elements.app.inert=true;
+  try {
+    const saved=await transferContext(mode,{screens,rows,overall:validated.wholeImageComment});
+    if (saved) showToast(mode==='text'?'Instructions copied.':mode==='save'?'Context PNG saved.':'Context copied. Paste it in your coding chat.');
+  } catch(error) {
+    showToast(error.message || 'Could not copy. Save the context PNG instead.');
+  } finally {
+    renderingScreenshot=false;
+    elements.app.inert=false;
+    if (focused?.isConnected) focused.focus({preventScroll:true});
+    void flushDraft();
+  }
+}
+connectContextControls(sendContext);
+
 async function copyAnnotatedFromMenu() {
   const shot = screenshots.find(shot => shot.id === screenshotMenuTargetId); closeScreenshotMenu(); if (!shot) return;
   try { await window.desktop.copyImage(await (await annotatedScreenshotBlob(shot)).arrayBuffer()); showToast('Annotated screenshot copied.'); }
@@ -1320,6 +1373,10 @@ function renderRegionPanel() {
   const panelScroll = document.querySelector('.panel-scroll');
   const scrollTop = panelScroll.scrollTop;
   const measuring = currentTool === 'measure';
+  const contextCount=document.querySelector('#contextCount');
+  contextCount.hidden=screenshots.length<2;
+  const caption=screenshots.length+' screens';
+  if (contextCount.textContent!==caption)contextCount.textContent=caption;
   document.querySelector('#noteTools').hidden = measuring;
   document.querySelector('#panelEmpty').hidden = true;
   document.querySelector('#measurementPanel').hidden = !measuring;
@@ -2935,6 +2992,11 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     if (event.shiftKey) redo();
     else undo();
+  }
+  if (modifier && event.shiftKey && event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    if (!event.repeat) void sendContext('image');
+    return;
   }
   if (modifier && event.key === "Enter" && !editingText) {
     event.preventDefault();

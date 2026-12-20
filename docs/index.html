@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Draw on screenshots, connect screens and send a numbered review as one offline file. Free for Chrome and Windows.">
-  <meta property="og:title" content="Annotator Desk">
-  <meta property="og:description" content="Give a screenshot a numbered change list. Save one file your client can read offline.">
+  <meta name="description" content="Mark your interface and paste a screenshot, exact coordinates and instructions into your coding chat as one image. Free on the web, in Chrome and on Windows.">
+  <meta property="og:title" content="Annotator Desk · Visual context for coding models">
+  <meta property="og:description" content="Box the change on your UI. Copy one annotated image with the instructions built in.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#f9f7f0">
+  <meta name="theme-color" content="#0c0d0f">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Annotator Desk • Screenshot feedback for Chrome and Windows</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; connect-src 'none'; media-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Annotator Desk · Visual context for coding models</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="launch.css">
   <script type="module" src="launch.js"></script>
@@ -18,83 +18,75 @@
 <body>
   <header>
     <a class="logo" href="./"><img alt="" src="mark.svg">Annotator Desk</a>
-    <nav aria-label="Site"><a href="#example">Try it</a><a data-link="repo">GitHub ↗</a><a href="#download" class="pill">Download</a></nav>
+    <nav aria-label="Site"><a data-link="repo">GitHub ↗</a><a href="#download">Downloads</a><a href="quick.html" class="pill">Open editor ↗</a></nav>
   </header>
   <main>
     <section class="intro">
       <div class="pitch">
-        <p class="eyebrow"><span></span> Free for Chrome and Windows</p>
-        <h1>Show exactly<br>what to <em>change.</em></h1>
-        <p class="subtitle">Mark the screenshot. Write the fix. Send one file your client can open in a browser.</p>
+        <h1>Visual context<br><em>for coding models.</em></h1>
+        <p class="subtitle">Point to the exact UI change. Paste your screenshot, instructions and pixel coordinates into your coding chat as one image.</p>
         <div class="buttons">
-          <a href="#download" class="cta">Get Annotator Desk <span>↓</span></a>
-          <a href="#example" class="text-link">Try a move ↗</a>
+          <a href="quick.html" id="quick" class="cta">Use my screenshot <span>↗</span></a>
+          <a class="text-link" href="#download">Get the apps ↓</a>
         </div>
-        <div class="privacy">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10h12v11H6zM8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>
-          <span>No account. Your screenshots stay on your device.</span>
-        </div>
+        <p class="privacy">Free &nbsp; / &nbsp; No account &nbsp; / &nbsp; Local editing</p>
       </div>
-      <div class="demo" id="example" aria-label="Interactive sample review">
-        <div class="demo-head">
-          <span class="live"><i></i> Try it</span>
-          <button id="reset" type="button" title="Reset example">↺ Reset</button>
-        </div>
+      <div class="demo" id="example" aria-label="Try a move with the sample audio editor">
+        <div class="demo-head"><span class="live"><i></i> Interactive example</span><button id="reset" type="button" title="Reset example">↺ Reset</button></div>
         <div id="board">
-          <canvas id="postcard" aria-label="A travel page with a See trips button below its description"></canvas>
+          <canvas id="postcard" aria-label="Audio editor with playback controls under a waveform"></canvas>
           <svg id="move" viewBox="0 0 1100 720" aria-hidden="true">
-            <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path fill="#175ce1" d="M0 0L6 3L0 6z"/></marker></defs>
-            <rect x="48" y="527" width="216" height="75" rx="10" stroke="#ea4821" stroke-width="5" fill="none"/>
-            <path id="line" fill="none" stroke="#175ce1" stroke-width="4" marker-end="url(#arrow)"/>
+            <defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path fill="#89b6ff" d="M0 0L6 3L0 6z"/></marker></defs>
+            <rect x="396" y="575" width="308" height="108" rx="15" stroke="#ff764e" stroke-width="5" fill="none"/>
+            <path id="line" fill="none" stroke="#8bb7ff" stroke-width="5" stroke-dasharray="12 8" marker-end="url(#arrow)"/>
             <g id="destination">
-              <rect width="216" height="75" rx="10" stroke="#175ce1" fill="#175ce11a" stroke-width="5" stroke-dasharray="13 8"/>
-              <circle cx="108" cy="37.5" r="22" fill="#175ce1"/>
-              <path stroke="#fff" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M93 38h30m-15-15v30m-15-15 5-5m-5 5 5 5m25-5-5-5m5 5-5 5m-10-20-5 5m5-5 5 5m-5 25-5-5m5 5 5-5"/>
+              <rect width="308" height="108" rx="15" stroke="#83aeff" fill="#598efa29" stroke-width="5" stroke-dasharray="13 8"/>
+              <g transform="translate(154 54)"><circle r="30" fill="#81adff"/><path stroke="#101827" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M-17 0h34M0-17v34M-11-6l-6 6 6 6M11-6l6 6-6 6M-6-11l6-6 6 6M-6 11l6 6 6-6"/></g>
             </g>
-            <g transform="translate(282,539)"><rect width="49" height="49" rx="13" fill="#ff724c"/><text x="24.5" y="36" text-anchor="middle" font-family="Arial" font-weight="700" font-size="32">1</text></g>
+            <g transform="translate(330 607)"><rect width="46" height="46" rx="13" fill="#ff794f"/><text x="23" y="34" text-anchor="middle" font-family="Arial" font-weight="700" font-size="30">1</text></g>
           </svg>
           <button id="handle" aria-label="Move the blue destination with arrow keys or drag it" title="Move the destination" type="button"></button>
         </div>
-        <p class="tip" id="tip" aria-live="polite">Drag the blue box to show where the button goes.</p>
-        <div class="note"><span>1</span><input id="instruction" maxlength="130" aria-label="Edit this sample instruction" value="Move See trips under the trip length."></div>
-        <button class="save" id="sample">Save this review <span>↓</span></button>
-        <noscript>Enable JavaScript to move the sample box and save your example.</noscript>
+        <p class="tip" id="tip" aria-live="polite">Drag the blue box to place the playback controls.</p>
+        <div class="note"><span>1</span><input id="instruction" maxlength="180" aria-label="Edit this sample instruction" value="Move playback. Keep Space."></div>
+        <div class="example-actions">
+          <button id="sample" title="Save the marked image and instructions" type="button">Save PNG ↓</button>
+          <button class="cta" id="copy" type="button">Copy context <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg></button>
+        </div>
+        <noscript>Enable JavaScript to mark a screenshot and copy your example.</noscript>
       </div>
     </section>
     <section id="editor">
-      <div class="eyebrow">The editor</div>
-      <h2>One note can span screens.</h2>
-      <p>Connect the source and destination, reuse a note on several images, or compare the result with the original.</p>
-      <a class="shot" href="editor.png" aria-label="Open the full-size editor screenshot"><img src="editor.png" loading="lazy" alt="Annotator Desk with a numbered change list and a marked travel page"></a>
+      <div><h2>One instruction.<br>Two exact positions.</h2>
+      <p>Draw around the control, then mark its destination. Both boxes share one number. Copy the result with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd>.</p></div>
+      <a class="shot" href="editor.png" aria-label="Open the full-size editor screenshot"><img src="editor.png" loading="lazy" alt="Annotator Desk with two paired boxes showing where playback controls should move"></a>
     </section>
-    <section class="download" id="download">
+    <section id="download">
       <div>
-        <p class="eyebrow">Version 1.0.0</p>
-        <h2>Start a review.</h2>
-        <p>Free for personal and commercial use. Your recipients only need a browser.</p>
-        <a class="source" data-link="releases">Release notes and checksums ↗</a>
+        <h2>Capture more<br>than one screen.</h2>
+        <p>Mark a flow across screens. Copy up to four in one PNG, or use <b>Complete</b> to save a ZIP and copy instructions with a focused image for each edit.</p>
+        <a class="source" data-link="releases">Release 1.1.0 and checksums ↗</a>
       </div>
       <div class="downloads">
-        <article>
-          <h3>Chrome</h3>
-          <p>Extract the ZIP. Open <code>chrome://extensions</code>, enable Developer mode, choose <b>Load unpacked</b> and select the folder. This is a manual install.</p>
-          <a class="cta" data-link="chrome">Chrome ZIP <span>↓</span></a>
-        </article>
-        <article>
-          <h3>Windows x64</h3>
-          <p>Extract the whole folder and run <b>Start Annotator Desk.cmd</b>. This portable build is unsigned. Follow your device’s software policies.</p>
-          <a class="cta" data-link="windows">Windows ZIP <span>↓</span></a>
-        </article>
+        <article><h3>Chrome</h3>
+          <p>Extract the ZIP. Open <code>chrome://extensions</code>, enable Developer mode, then select <b>Load unpacked</b> and the folder. Use <kbd>Ctrl + Shift + Y</kbd> to capture a page.</p>
+          <a class="pill" data-link="chrome">Chrome ZIP ↓</a></article>
+        <article><h3>Windows x64</h3>
+          <p>Extract the folder and run <b>Start Annotator Desk.cmd</b>. This portable build is unsigned. Follow your device’s software policies.</p>
+          <a class="pill" data-link="windows">Windows ZIP ↓</a></article>
       </div>
     </section>
     <section id="faq">
-      <h2>Good to know</h2>
-      <details><summary>Does the reviewer need the app?</summary><p>No. Choose <b>Save review</b> in Lists for a browser-readable HTML file. If a client cannot accept HTML, open it and print to PDF. Send an editable ZIP only when you want to share the source images too.</p></details>
-      <details><summary>What goes into an export?</summary><p>The review contains marked images, screenshot names, the list name and written feedback. Editable ZIPs include full original images, web locations and review history. Blur is a visual effect. Remove sensitive information before capturing.</p></details>
-      <details><summary>Can I pick this up on a different computer?</summary><p>Yes. Export a ZIP and use Open ZIP on the other computer. Chrome and Windows have separate local libraries. No automatic cloud sync is involved.</p></details>
-      <details><summary>What does this demo collect?</summary><p>This sample runs in the page with no analytics or upload. It uses a fictional travel page, and your example note resets when you reload. The web host receives normal page requests.</p></details>
+      <h2>Details</h2>
+      <div>
+        <details><summary>Where do I paste it?</summary><p>Use a coding tool that accepts images. Paste the PNG into a chat that has access to your project, then ask it to implement the numbered changes. If paste is unavailable, attach the saved PNG. The editor itself never runs code or sends a message.</p></details>
+        <details><summary>What goes into the clipboard?</summary><p>Copy context includes the current draft’s marked screenshots, visible notes and pixel coordinates. Choose Copy instructions for text alone. Coordinates use the top left of each image as the origin. They describe screenshot pixels, which can differ from CSS pixels.</p></details>
+        <details><summary>Can I use this on a phone?</summary><p>Yes. <a href="quick.html">Open the browser editor</a> and choose one PNG, JPEG or WebP. Your work stays in that tab. Save a file before leaving. Large images are scaled down to fit the browser editor.</p></details>
+        <details><summary>What does Complete do?</summary><p>It saves a ZIP with original images, focused references, instructions, review history and a structured manifest. It copies the numbered instructions and ZIP references, then clears the exported items if unchanged. A chat cannot read a file just from its name. Attach the ZIP if supported or extract the referenced PNGs and add them with the text.</p></details>
+        <details><summary>Does my screenshot leave my device?</summary><p>The editor processes images locally. Pasting or uploading into another service shares them with that service. Your operating system may sync the clipboard. ZIPs contain the full originals, including cropped and blurred areas. Remove sensitive content before capture.</p></details>
+      </div>
     </section>
   </main>
-  <footer><a class="logo" href="./"><img src="mark.svg" alt="">Annotator Desk</a><nav aria-label="More"><a data-link="privacy">Privacy</a><a data-link="issues">Report a bug ↗</a><a data-link="license">MIT license</a></nav></footer>
+  <footer><a class="logo" href="./"><img src="mark.svg" alt="">Annotator Desk</a><nav aria-label="More"><a data-link="privacy">Privacy</a><a data-link="issues">Issues ↗</a><a data-link="license">MIT license</a></nav></footer>
 </body>
 </html>

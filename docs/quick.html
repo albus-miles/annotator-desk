@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Mark up a screenshot for your coding model. Copy the image, instructions and exact coordinates together. No account or image upload.">
+  <meta name="theme-color" content="#101114">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Screenshot editor · Annotator Desk</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="quick.css">
+  <script type="module" src="quick.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="mark.svg" alt="">Annotator Desk</a>
+    <nav aria-label="Product"><button type="button" id="help">How it works</button><a href="./#download">Desktop apps ↗</a></nav>
+  </header>
+  <main>
+    <div class="heading">
+      <h1>Screenshot editor</h1>
+      <div class="files">
+        <input type="file" accept="image/png,image/jpeg,image/webp" id="file" hidden>
+        <button type="button" id="choose">Open image <span>＋</span></button>
+        <div class="context-actions">
+          <button type="button" id="copyContext" aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter" title="Copy every screen in this draft with instructions as a PNG (Ctrl+Shift+Enter)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg>
+            <span>Copy context</span><small id="contextCount" hidden></small>
+          </button>
+          <button type="button" id="moreContext" aria-label="More export options" aria-expanded="false" aria-controls="contextMenu" title="More export options"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div id="contextMenu" hidden>
+            <button type="button" data-mode="text">Copy instructions</button>
+            <button type="button" data-mode="save">Save context PNG</button>
+            <button type="button" id="save" disabled>Save review HTML</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section id="editor" aria-label="Screenshot review">
+      <section class="stage" aria-label="Mark up the screenshot">
+        <div class="tools">
+          <div role="group" aria-label="Marking tool">
+            <button type="button" data-tool="box" aria-pressed="true" title="Box (B)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/></svg>Box</button>
+            <button type="button" data-tool="move" aria-pressed="false" title="Move (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="12" width="10" height="9" rx="1"/><path d="M8 8V5h13m-4-4 4 4-4 4M17 13h4v6h-4z"/></svg>Move</button>
+            <button type="button" data-tool="remove" aria-pressed="false" title="Remove (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m8 8 8 8m0-8-8 8"/></svg>Remove</button>
+          </div>
+          <div role="group" aria-label="History">
+            <button type="button" aria-label="Undo" title="Undo" id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 0 12"/></svg></button>
+            <button type="button" aria-label="Redo" title="Redo" id="redo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 6 6-6 6m6-6H10a6 6 0 0 0 0 12"/></svg></button>
+          </div>
+        </div>
+        <div class="surface" id="surface">
+          <div id="paper" role="group" tabindex="0" aria-label="Screenshot. Drag to mark a region or press Enter to add a box. Use arrow keys to position a selected box." aria-describedby="hint">
+            <canvas id="image" aria-hidden="true"></canvas>
+            <div id="outline" hidden></div>
+            <div id="grip" hidden></div>
+          </div>
+        </div>
+        <div class="status"><span class="tag" id="kind">Example</span><p id="hint" role="status"></p></div>
+      </section>
+      <aside>
+        <div class="aside-top"><h2>Changes <span id="count">0</span></h2><button id="clear" type="button" hidden>Clear</button></div>
+        <div id="empty"><img src="mark.svg" alt=""><h3>Mark your first change</h3><p>Draw on the UI. Each box gets a number and an instruction.</p></div>
+        <ol id="notes"></ol>
+      </aside>
+    </section>
+    <div class="under">
+      <p><span aria-hidden="true"></span>Stays in this tab. Save before leaving.</p>
+      <p id="formats">Drop or paste a PNG, JPEG or WebP.</p>
+      <button id="example" type="button" hidden>Use the example</button>
+    </div>
+    <noscript>Enable JavaScript to draw on a screenshot and save a review.</noscript>
+  </main>
+  <div id="drop" hidden>Drop a screenshot</div>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">From screenshot to code</h2>
+    <p>Open a PNG, JPEG or WebP. You can also drop or paste it. The picture stays in memory on this page. Remove private details before you start.</p>
+    <p><b>Box</b> draws a numbered note. <b>Move</b> marks the current spot, then the destination. <b>Remove</b> crosses out the area you want removed. A mark never edits the source.</p>
+    <p>Drag or tap on the image. Drag an existing mark to move it, or use its corner to resize. Select a note to find its mark. Use Undo to cancel an unfinished move.</p>
+    <p>For keyboard control, press B, M or R. Focus the picture and press Enter to mark its center, then use the arrow keys to position it. Shift moves ten pixels. Hold Alt to resize. Press Escape to clear the selection.</p>
+    <p><b>Copy context</b> or <b>Ctrl + Shift + Enter</b> creates one PNG with the current image, numbered edits and pixel coordinates. Paste it into an image-capable coding chat and ask for the changes. You choose where it goes.</p>
+    <p>The arrow next to Copy context lets you copy the instructions as text, save a PNG or save a standalone HTML review. Check the image and notes before sharing. Changes are temporary until you save a file.</p>
+    <p>For multiple screenshots, saved drafts or an editable ZIP, get the <a href="./#download">desktop apps</a>.</p>
+    <button type="button" id="close">Got it</button>
+  </dialog>
+</body>
+</html>

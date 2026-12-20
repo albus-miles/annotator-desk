@@ -12,7 +12,7 @@ const tests = [
   'box-resize-smoke.mjs', 'move-smoke.mjs', 'linked-cards-smoke.mjs',
   'intent-tools-smoke.mjs', 'multi-screenshot-smoke.mjs',
   'parity-workflows-smoke.mjs', 'design-tools-native-smoke.mjs', 'editor-stability-smoke.mjs', 'library-smoke.mjs',
-  'workspace-smoke.mjs', 'capture-batch-smoke.mjs', 'design-workspace-smoke.mjs', 'working-copy-smoke.mjs', 'review-file-smoke.mjs'
+  'workspace-smoke.mjs', 'capture-batch-smoke.mjs', 'design-workspace-smoke.mjs', 'working-copy-smoke.mjs', 'review-file-smoke.mjs','context-smoke.mjs'
 ];
 const output = path.join('output', installed ? 'installed-parity' : 'parity-ci');
 await mkdir(output, { recursive: true });

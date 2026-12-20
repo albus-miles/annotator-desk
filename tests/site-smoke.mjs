@@ -1,3 +1,4 @@
+import {checkQuickReview} from './quick-review.mjs';
 import { chromium } from 'playwright';
 import { readFile, mkdir } from 'node:fs/promises';
 import {createServer} from 'node:http';
@@ -46,12 +47,22 @@ try{
   assert((await handle.boundingBox()).x>start.x+40);
   await page.fill('#instruction','Check the revised placement.');
   const pending = page.waitForEvent('download');await page.click('#sample');const file=await pending;
-  const saved=path.join(output,'sample.html');
+  const saved=path.join(output,'sample.png');
   await file.saveAs(saved);
-  const snapshot=await readFile(saved,'utf8');
-  assert(snapshot.includes('Check the revised placement.'));
-  assert(!/<script\b|https?:\/\//i.test(snapshot));
+  const snapshot=await readFile(saved);
+  assert.equal(snapshot.readUInt32BE(16),1100);
+  assert(snapshot.readUInt32BE(20)>720);
+  assert.equal(file.suggestedFilename(),'UI-changes.png');
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+      async write(items){window.imageBytes=(await items[0].getType('image/png')).size;}
+    }});
+  });
+  await page.click('#copy');
+  await page.waitForFunction(()=>window.imageBytes>0);
+  assert.equal(await page.evaluate(()=>window.imageBytes),snapshot.length);
   await page.click('#reset');assert(Math.abs((await handle.boundingBox()).x-start.x)<1);
   assert.deepEqual(errors,[]);
-  console.log('PASS demo on six viewport sizes, interactive move, reset and real offline download');
+  console.log('PASS demo on six viewport sizes, interactive move, reset, copy and real PNG download');
+  await checkQuickReview(browser,url,output);
 }finally{await browser.close();if(!live)server.close();}

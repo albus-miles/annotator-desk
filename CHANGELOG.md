@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- Copy marked UI screenshots, numbered instructions and their pixel coordinates as one PNG. Use Ctrl+Shift+Enter from the editor, including while typing.
+- Save the PNG or copy plain text using the adjacent arrow. The current draft stays open. Multiple screens share one image in Chrome and Windows.
+- Try the browser editor and the interactive audio example. The same context renderer powers all three editors.
+- Keep ZIP exports, full-resolution originals and offline HTML available as separate actions.
+
+## Website · December 2026
+
+- Start a one-image review in a phone or desktop browser. Mark changes with touch, keyboard or pointer, undo edits and save an offline HTML file. This website update leaves the Chrome and Windows 1.0.0 packages unchanged.
+
 ## 1.0.0
 
 First public release of Annotator Desk for Chrome and Windows x64.

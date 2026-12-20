@@ -1,108 +1,109 @@
-// Original geometric illustration for the sample. All coordinates are in
-// screenshot pixels. The demo and the examples use the same artwork.
+// A local audio-editor fixture, drawn with the same geometry at every zoom.
 export const dimensions = { width: 1100, height: 720 };
-export const cta = { x: 48, y: 527, width: 216, height: 75 };
-export const target = { x: 49, y: 395, width: 216, height: 75 };
+export const sourceBox = { x: 396, y: 575, width: 308, height: 108 };
+export const target = { x: 396, y: 22, width: 308, height: 108 };
 
-export function drawPostcard(canvas, updated=false, variant=0) {
-  const {width,height}=dimensions;
-  Object.assign(canvas,dimensions);
-  const c=canvas.getContext('2d');
-  const rect=(x,y,w,h,color,r=0)=>{
-    c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
+export function drawSession(canvas, { playhead = 0.387, playing = false } = {}) {
+  const { width, height } = dimensions;
+  if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, dimensions);
+  const c = canvas.getContext('2d');
+  const text = (value, x, y, px, color = '#f1f3f4', weight = 550, mono = false, align = 'left') => {
+    c.fillStyle = color;
+    c.font = weight + ' ' + px + 'px ' + (mono ? 'Consolas, monospace' : '"Segoe UI", Arial, sans-serif');
+    c.textAlign = align;
+    c.fillText(value, x, y);
   };
-  const disc=(x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
-  const poly=(pts,color)=>{
-    c.fillStyle=color;c.beginPath();c.moveTo(...pts[0]);
-    for (const [x,y] of pts.slice(1)) c.lineTo(x,y);
-    c.closePath();c.fill();
-  };
-  const line=(coords,color,w=2)=>{
-    c.strokeStyle=color;c.lineWidth=w;c.beginPath();
-    c.moveTo(...coords[0]); for(const p of coords.slice(1))c.lineTo(...p);
-    c.stroke();
-  };
-  const label=(text,x,y,font,color='#192d32',align='left')=>{
-    c.fillStyle=color;c.font=font;c.textAlign=align;c.fillText(text,x,y);
-  };
-  const ink='#1d3135', ivory='#fffaee';
-  const palette=[
-    ['#a9d4e7','#2263a0','#164979','#ffb960','#dc613d','#0a544e','#15373b'],
-    ['#ffceb1','#628a95','#285372','#f36648','#ce5361','#1d6456','#223840'],
-    ['#facf74','#648ab0','#285485','#ffefad','#f07e3b','#456741','#273e47']
-  ][variant%3];
-  const [sky,water,shadow,sun,coral,green,dark]=palette;
-  rect(0,0,width,height,ivory);
-  rect(0,0,width,83,ink);
-  disc(70,41,19,sun);poly([[49,52],[64,37],[77,47],[89,31],[93,62],[49,62]],ink);
-  label('Postcards',104,51,'bold 28px Georgia',ivory);
-  const chapters=['Guides','Journal','About'];
-  chapters.forEach((t,i)=>label(t,724+i*125,50,'21px Arial',ivory));
-  rect(718,63,75,2,sun);
-  const title=['Amalfi','Sicily','Capri'][variant%3];
-  label('THE WEEKEND GUIDE',60,181,'bold 20px Arial','#4e6766');
-  label(title,55,312,'italic 116px Georgia',ink);
-  label('Italy    /    3 days    /    2 nights',62,370,'25px Arial','#506667');
-  const y=updated?405:537;
-  rect(59,y,194,55,ink,28);
-  label('See trips',85,y+36,'bold 23px Arial',ivory);
-  line([[193,y+28],[223,y+28]],ivory,2.5);line([[213,y+18],[223,y+28],[213,y+38]],ivory,2.5);
-  rect(60,636,340,1,'#b4bfaf');
-  label('01',60,680,'bold 20px Arial');label('/  03',94,680,'20px Arial','#6a7871');
-  line([[343,673],[387,673]],ink);line([[375,662],[387,673],[375,684]],ink);
-  c.save();
-  c.beginPath();c.rect(452,83,648,637);c.clip();
-  rect(452,83,648,637,sky);
-  disc(896,231,93,sun);
-  poly([[451,301],[586,213],[674,298],[752,258],[896,350],[1099,224],[1100,455],[452,455]],'#749fae');
-  poly([[452,367],[662,289],[747,343],[818,316],[899,365],[1010,315],[1100,348],[1100,476],[452,455]],'#46768a');
-  rect(452,398,648,322,water);
-  poly([[1099,214],[1048,232],[1012,337],[910,376],[868,415],[1100,415]],shadow);
-  poly([[452,349],[561,351],[647,416],[766,458],[709,482],[452,498]],shadow);
-  // Small horizon strokes, a lateen sail and its reflection.
-  let seed=122+variant;
-  const random=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
-  for(let i=0;i<62;i++){
-    const x=500+random()*590,y=418+random()*302;
-    rect(x,y,8+random()*62,1+random()*3,i%3?'#eafeff60':'#122b5355');
-  }
-  line([[889,443],[889,540]],ivory,2);
-  poly([[884,453],[884,526],[829,526]],'#ffe8a7');
-  poly([[895,469],[935,526],[895,526]],ivory);
-  poly([[818,535],[945,535],[927,548],[840,548]],'#132f43');
-  rect(842,555,84,4,'#fffcbe88');
-  const villa=(x,y,w,h,main,roof)=>{
-    rect(x,y,w,h,main);
-    poly([[x+w*.69,y],[x+w,y],[x+w,y+h],[x+w*.69,y+h]],'#8a39514f');
-    poly([[x-6,y],[x+w*.32,y-18],[x+w-17,y-18],[x+w+7,y]],roof);
-    for (let i=0;i<2;i++) for(let k=0;k<2;k++){
-      rect(x+11+i*w*.32,y+13+k*h*.4,w*.14,h*.2,dark,1);
-      rect(x+9+i*w*.32,y+14+k*h*.4,w*.04,h*.2,ivory);
+  const rect = (x, y, w, h, col, r = 0, border = '', sw = 1) => {
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+    c.fillStyle = col;
+    c.fill();
+    if (border) {
+      c.strokeStyle = border;
+      c.lineWidth = sw;
+      c.stroke();
     }
   };
-  const tree=(x,y,w,h)=>{
-    rect(x-2,y,4,h,dark);c.fillStyle=green;c.beginPath();c.ellipse(x,y+h*.38,w,h*.45,0,0,Math.PI*2);c.fill();
-    poly([[x-1,y],[x+w*.6,y+h*.8],[x-2,y+h*.85]],dark);
+  const line = (points, color, w = 2, fill = false) => {
+    c.beginPath();
+    c.moveTo(points[0], points[1]);
+    for (let i = 2; i < points.length; i += 2) c.lineTo(points[i], points[i + 1]);
+    c.strokeStyle = c.fillStyle = color;
+    c.lineWidth = w;
+    if (fill) {
+      c.closePath();
+      c.fill();
+    } else c.stroke();
   };
-  poly([[452,242],[549,301],[637,381],[735,476],[659,539],[452,580]],dark);
-  tree(513,230,14,133);tree(538,235,8,80);
-  villa(460,308,88,96,'#ffebb7',coral);
-  villa(526,355,97,95,'#ffb065','#994037');
-  villa(455,397,92,113,'#ea7f61','#9b3f48');
-  tree(650,346,10,111);
-  villa(593,429,112,105,'#ffe8ad',coral);
-  tree(746,434,13,102);
-  poly([[451,468],[588,499],[720,493],[830,562],[810,601],[676,635],[452,630]],green);
-  villa(487,523,169,157,'#ffd988',coral);
-  villa(623,582,127,134,'#f88b65','#a23d32');
-  tree(554,508,23,210);tree(769,538,15,178);
-  poly([[448,582],[535,646],[656,661],[828,687],[966,720],[452,720]],dark);
-  poly([[1100,522],[1025,590],[930,712],[909,720],[1100,720]],green);
-  for(let i=0;i<34;i++)disc(891+random()*247,670+random()*87,9+random()*30,i%3?dark:green);
-  for(let i=0;i<20;i++)disc(948+random()*145,659+random()*61,4+random()*7,i%2?'#ffa457':'#ff7256');
-  for(const [x,y] of [[725,182],[761,166],[973,151]]){
-    line([[x-13,y-6],[x,y],[x+12,y-7]],dark,3);
+  const spot = (x, y, r, col) => {
+    c.fillStyle = col;
+    c.beginPath();
+    c.arc(x, y, r, 0, 2 * Math.PI);
+    c.fill();
+  };
+  const bright = '#e7ff91',
+    muted = '#979daa';
+  const bg = c.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, '#24272b');
+  bg.addColorStop(0.42, '#181a1e');
+  bg.addColorStop(1, '#17191c');
+  rect(0, 0, width, height, bg);
+  c.lineCap = c.lineJoin = 'round';
+  const stem = (x, y, gap, col, width = 4) => line([x, y - gap, x, y + gap], col, width);
+  [7, 18, 13, 22, 8].forEach((v, i) => stem(41 + i * 9, 75, v, bright, 5));
+  text('Orbit', 99, 86, 36, '#f7f7f8', 680);
+  text('01', 207, 85, 22, muted, 500, true);
+  text('48 kHz', 821, 84, 23, muted, 500, true);
+  rect(929, 48, 127, 54, '#303338', 14, '#45484d');
+  text('Export', 992, 83, 22, '#f8f9fa', 600, false, 'center');
+  rect(32, 152, 1036, 382, '#101214', 18, '#35383e');
+  for (let i = 0; i <= 32; i++) {
+    const x = 64 + i * 30.375;
+    const major = i % 4 === 0;
+    line([x, major ? 207 : 218, x, 495], major ? '#303337' : '#1d2023', 1);
+    if (major) text(String(i + 1).padStart(2, '0'), x, 191, 18, '#868c94', 500, true, 'center');
   }
-  c.restore();
+  for (const y of [253, 315, 377, 439, 495]) line([64, y, 1036, y], '#202326', 1);
+  let state = 7867;
+  function rnd() {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+    return state / 4294967296;
+  }
+  const tip = 64 + 972 * playhead;
+  const gain = [
+    0.33, 0.53, 0.77, 0.44, 0.93, 0.75, 0.29, 0.45, 0.98, 0.78, 0.45, 0.72, 0.5, 0.33, 0.48, 0.85,
+  ];
+  for (let i = 0; i <= 385; i++) {
+    const t = i / 386,
+      k = t * 16,
+      a = k % 1;
+    const env = (0.16 + 0.84 * Math.exp(-a * 2.6)) * (0.75 + 0.25 * Math.sin(8 * a + Math.cos(k)) ** 2);
+    const v = 7 + gain[Math.floor(k)] * env * (53 + 113 * rnd()) * (0.66 + 0.34 * Math.cos(t * 22) ** 2);
+    const x = 64 + t * 972;
+    const col = x <= tip ? '#e1ff87' : '#94a29e';
+    line([x, 352 - v * (0.8 + 0.24 * rnd()), x, 352 + v * (0.68 + 0.42 * rnd())], col, 1.9);
+  }
+  line([tip, 215, tip, 501], '#f4f7f3', 2.6);
+  line([tip - 9, 204, tip + 9, 204, tip + 9, 215, tip, 224, tip - 9, 215], '#fafafa', 1, true);
+  const seconds = (playhead * 16).toFixed(2).padStart(5, '0');
+  text('00:' + seconds, 51, 628, 33, '#ededf1', 550, true);
+  text('00:16.00', 53, 657, 21, muted, 500, true);
+  text('120', 968, 635, 34, '#eceef1', 600, true, 'right');
+  text('BPM', 983, 636, 22, muted, 500, true);
+
+  function drawTransport({ x, y, width, height }) {
+    const cx = x + width / 2,
+      cy = y + height / 2;
+    rect(x + 7, y + 7, width - 14, height - 14, '#25282c', 45, '#414449', 2);
+    for (const dir of [-1, 1]) {
+      const p = cx + dir * 94;
+      line([p - 10 * dir, cy - 14, p + 9 * dir, cy, p - 10 * dir, cy + 14], '#edefef', 1, true);
+      stem(p + 12 * dir, cy, 13, '#edefef', 4);
+    }
+    spot(cx, cy, 37, bright);
+    if (!playing) line([cx - 9, cy - 16, cx + 17, cy, cx - 9, cy + 16], '#111515', 1, true);
+    else for (const d of [-7, 7]) stem(cx + d, cy, 12, '#111515', 7);
+  }
+  drawTransport(sourceBox);
   return canvas;
 }

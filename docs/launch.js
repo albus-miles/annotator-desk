@@ -1,6 +1,6 @@
-import {drawPostcard,dimensions,cta,target} from './scene.js';
+import {drawSession,dimensions,sourceBox as cta,target} from './scene.js';
 import {renderAnnotationImage} from './lib/annotation-render.js';
-import {buildReviewFile} from './lib/review-file.js';
+import {contextPng,copyContextImage,downloadContext} from './lib/context-card.js';
 
 const get=id=>document.getElementById(id);
 const parts=location.pathname.split('/').filter(Boolean);
@@ -16,7 +16,7 @@ for(const link of document.querySelectorAll('[data-link]')){
   else link.href=link.dataset.link==='privacy'?'../PRIVACY.md':'../';
 }
 
-const original=drawPostcard(get('postcard'));
+const original=drawSession(get('postcard'));
 const end={...target};
 const handle=get('handle'),frame=get('board'),hint=get('tip');
 let drag;
@@ -36,7 +36,7 @@ function move(x,y) {
   end.x=Math.round(Math.max(3,Math.min(dimensions.width-end.width-3,x)));
   end.y=Math.round(Math.max(3,Math.min(dimensions.height-end.height-3,y)));
   paint();
-  hint.textContent='Destination set. Edit the note, then save your sample.';
+  hint.textContent='Position set. Edit the instruction or copy the image.';
 }
 function point(event) {
   const box=frame.getBoundingClientRect();
@@ -65,26 +65,25 @@ handle.addEventListener('keydown',event=>{
 get('reset').onclick=()=>{
   Object.assign(end,target);
   get('instruction').value=get('instruction').defaultValue;
-  hint.textContent='Drag the blue box to show where the button goes.';
+  hint.textContent='Drag the blue box to place the playback controls.';
   paint();
 };
-get('sample').onclick=async()=>{
-  const button=get('sample');
-  const instruction=get('instruction').value.trim();
-  if(!instruction){hint.textContent='Write a note for the reviewer.';get('instruction').focus();return;}
-  button.disabled=true;
+async function share(copy){
+  const text=get('instruction').value.trim();
+  if(!text){hint.textContent='Add an instruction first.';get('instruction').focus();return;}
+  const boxes=[{...cta,moveRole:'source',groupId:'one'},{...end,moveRole:'destination',groupId:'one'}];
+  const data={
+    rows:[{number:1,text,boxes}],
+    screens:[{...dimensions,render:()=>renderAnnotationImage(original,boxes,{},new Map([['one',1]]))}]
+  };
+  get('sample').disabled=get('copy').disabled=true;
   try{
-    const regions=[{...cta,moveRole:'source',groupId:'one'},{...end,moveRole:'destination',groupId:'one'}];
-    const result=renderAnnotationImage(original,regions,{},new Map([['one',1]]));
-    const annotatedBlob=await new Promise(resolve=>result.toBlob(resolve));
-    const file=await buildReviewFile({name:'Travel page'},[{comment:'1. '+instruction,annotatedBlob}]);
-    const link=document.createElement('a');
-    link.href=URL.createObjectURL(file);link.download='Travel-page-review.html';
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
-    hint.textContent='Open Travel-page-review.html in a browser to read it.';
-  }catch{
-    hint.textContent='Unable to export. Try opening this demo in a desktop browser.';
-  }finally{button.disabled=false;}
-};
+    if(copy)await copyContextImage(()=>contextPng(data),navigator.clipboard);
+    else downloadContext(await contextPng(data));
+    hint.textContent=copy?'Copied. Paste the PNG into your coding chat.':'Attach UI-changes.png to a chat that accepts images.';
+  }catch{hint.textContent='Clipboard unavailable. Save the PNG to attach it.';}
+  finally{get('sample').disabled=get('copy').disabled=false;}
+}
+get('sample').onclick=()=>share(false);
+get('copy').onclick=()=>share(true);
 paint();

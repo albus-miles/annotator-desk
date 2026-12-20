@@ -5,7 +5,7 @@ import path from 'node:path';
 // Every browser test owns its own profile/server/output. Two workers keep the
 // protected check comprehensive without serial startup costs for every fixture.
 const tests=[
- ['review-file-smoke.mjs'],['working-copy-smoke.mjs'],['design-workspace-smoke.mjs'],['workspace-unit.mjs'],['workspace-smoke.mjs'],['workspace-benchmark.mjs'],['library-smoke.mjs'],['reference-capture-unit.mjs'],['reference-capture-smoke.mjs'],['box-ratio-unit.mjs'],['measurement-tool-smoke.mjs'],
+ ['context-smoke.mjs'],['review-file-smoke.mjs'],['working-copy-smoke.mjs'],['design-workspace-smoke.mjs'],['workspace-unit.mjs'],['workspace-smoke.mjs'],['workspace-benchmark.mjs'],['library-smoke.mjs'],['reference-capture-unit.mjs'],['reference-capture-smoke.mjs'],['box-ratio-unit.mjs'],['measurement-tool-smoke.mjs'],
  ['copy-screenshot-smoke.mjs'],['editor-view-smoke.mjs'],['editor-stability-smoke.mjs'],['outside-draw-smoke.mjs'],['reorder-screenshots-smoke.mjs'],
  ['grid-zoom-smoke.mjs'],['box-geometry.mjs'],['grid-rails-locks-smoke.mjs'],['box-resize-smoke.mjs'],['linked-cards-smoke.mjs'],
  ['link-existing-smoke.mjs'],['sectionalizer-smoke.mjs'],['sectionalizer-smoke.mjs','--mobile'],['capture-append-smoke.mjs'],
