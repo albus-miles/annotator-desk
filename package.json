@@ -1,0 +1,31 @@
+{
+  "name": "annotator-desk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "brand": "node scripts/brand-icons.mjs",
+    "test:workspace": "node tests/workspace-unit.mjs && node tests/workspace-smoke.mjs && node tests/workspace-benchmark.mjs",
+    "validate": "node scripts/validate.mjs",
+    "test:ci": "node scripts/test-ci.mjs",
+    "test:workflow": "node tests/workflow-recovery-gap-smoke.mjs && node tests/workflow-label-copy-smoke.mjs && node tests/workflow-navigation-alignment-smoke.mjs",
+    "test:design": "node tests/review-fingerprint-unit.mjs && node tests/design-tools-smoke.mjs",
+    "test:story": "node tests/story-quick-unit.mjs && node tests/story-quick-smoke.mjs",
+    "test:view": "node tests/editor-view-smoke.mjs",
+    "test:link": "node tests/link-existing-smoke.mjs",
+    "test:outside": "node tests/outside-draw-smoke.mjs",
+    "test:reorder": "node tests/reorder-screenshots-smoke.mjs",
+    "test:grid": "node tests/grid-zoom-smoke.mjs",
+    "test:rails": "node tests/box-geometry.mjs && node tests/grid-rails-locks-smoke.mjs",
+    "test:full-hd": "node tests/reference-capture-unit.mjs && node tests/reference-capture-smoke.mjs",
+    "test:measure": "node tests/box-ratio-unit.mjs && node tests/measurement-tool-smoke.mjs",
+    "test:copy": "node tests/copy-screenshot-smoke.mjs",
+    "test:sectionalizer": "node tests/sectionalizer-smoke.mjs && node tests/sectionalizer-smoke.mjs --mobile",
+    "package": "node scripts/package-extension.mjs",
+    "test:site": "node scripts/site-assets.mjs --check && node tests/site-smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1"
+  },
+  "license": "MIT"
+}

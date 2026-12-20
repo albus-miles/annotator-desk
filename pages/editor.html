@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Annotate capture · Annotator Desk</title>
+    <link rel="stylesheet" href="common.css" />
+    <link rel="stylesheet" href="editor.css" />
+  </head>
+  <body>
+    <main id="editorApp" class="editor-app">
+      <header class="annotation-toolbar" aria-label="Annotation controls">
+        <div class="toolbar-start">
+          <div class="brand"><img src="../icons/mark.svg" alt=""/><span>Annotator Desk</span></div>
+          <div class="toolbar-group history-tools">
+            <button id="undoButton" type="button" data-icon="undo" data-symbol title="Undo (Ctrl+Z)">Undo</button>
+            <button id="redoButton" type="button" data-icon="redo" data-symbol title="Redo (Ctrl+Shift+Z)">Redo</button>
+          </div>
+        </div>
+        <div class="toolbar-group drawing-tools" role="group" aria-label="Drawing mode">
+          <button class="toolbar-button mode" data-tool="select" data-icon="select" data-symbol aria-pressed="false" title="Select (V) · Shift-click for multiple boxes">Select</button>
+          <button class="toolbar-button mode" data-tool="rectangle" data-icon="rectangle" data-symbol aria-pressed="true" title="Box (B)">Box</button>
+          <button class="toolbar-button mode" data-tool="move" data-icon="move" data-symbol aria-pressed="false" title="Move (M) · Mark source and destination">Move</button>
+          <button class="toolbar-button mode" data-tool="remove" data-icon="remove" data-symbol aria-pressed="false" title="Mark for removal (R)">Remove</button>
+          <button class="toolbar-button mode" data-tool="measure" data-icon="measure" data-symbol aria-pressed="false" title="Measure (D) · Excluded from exports">Measure</button>
+          <button class="toolbar-button mode" data-tool="crop" data-icon="crop" data-symbol aria-pressed="false" title="Crop (C)">Crop</button>
+          <details id="moreTools" class="more-tools">
+            <summary class="toolbar-button" data-icon="more" data-symbol title="More tools">More</summary>
+            <div class="more-tools-menu">
+              <button type="button" class="toolbar-button" data-tool="add" data-icon="add">Add</button>
+              <button type="button" class="toolbar-button" data-tool="replace" data-icon="replace">Replace</button>
+              <button type="button" class="toolbar-button" data-tool="behavior" data-icon="behavior">Behavior</button>
+              <button type="button" class="toolbar-button" data-tool="keep" data-icon="keep">Keep unchanged</button>
+              <button type="button" class="toolbar-button" data-tool="navigate" data-icon="navigate">Screen flow</button>
+            </div>
+          </details>
+        </div>
+        <div class="move-context">
+          <span id="moveHint" class="move-hint" hidden aria-live="polite"></span>
+          <div id="moveQuickActions" class="move-quick-actions" hidden>
+            <button id="exactSizeButton" class="quick-action-button" type="button" title="Create a destination box with the same size as the source">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="4" y="5" width="11" height="11" rx="1" />
+                <rect x="9" y="8" width="11" height="11" rx="1" />
+              </svg>
+              <span>Exact size</span>
+            </button>
+            <button id="halfHeightButton" class="quick-action-button" type="button">Half height</button>
+            <select id="moveSizing" class="quick-action-button" aria-label="Move size">
+              <option value="default">As drawn</option>
+              <option value="fit">Fit to destination</option>
+              <option value="exact">Keep original size</option>
+              <option value="half">Half height</option>
+            </select>
+            <select id="movePlacement" class="quick-action-button" aria-label="Move placement">
+              <option value="inside">Inside destination</option>
+              <option value="below">Below marked item</option>
+              <option value="above">Above marked item</option>
+              <option value="right">Align right</option>
+              <option value="left">Align left</option>
+            </select>
+          </div>
+          <button id="cancelRepeatButton" class="quick-action-button" type="button" hidden>Cancel repeat</button>
+        </div>
+
+        <div class="toolbar-end">
+          <div class="toolbar-group treatment-tools" role="group" aria-label="Box appearance">
+            <button class="toolbar-button treatment" data-treatment="outline" data-icon="outline" data-symbol aria-pressed="true" title="Outline">Outline</button>
+            <button class="toolbar-button treatment" data-treatment="highlight" data-icon="highlight" data-symbol aria-pressed="false" title="Highlight">Highlight</button>
+            <button class="toolbar-button treatment" data-treatment="blur" data-icon="blur" data-symbol aria-pressed="false" title="Visual blur · Originals remain in ZIPs">Blur</button>
+          </div>
+          <div class="toolbar-group arrangement">
+            <button id="groupButton" data-icon="group" data-symbol title="Group selected boxes (Ctrl+G)">Group</button>
+            <button id="deleteSelectedButton" data-icon="trash" data-symbol title="Delete selection (Del)">Delete</button>
+            <button id="clearButton" data-icon="clear" data-symbol title="Clear all boxes">Clear all</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="editor-layout">
+        <section class="stage-shell" aria-label="Screenshot annotation canvas">
+          <div class="view-controls" aria-label="Screenshot viewing controls">
+            <label><span class="visually-hidden">View</span><select id="viewMode" aria-label="Screenshot view">
+              <option value="auto">Auto</option>
+              <option value="fit">Fit whole image</option>
+              <option value="width">Fit width / scroll</option>
+              <option value="actual">Actual size (100%)</option>
+              <option value="zoom" disabled>Custom zoom</option>
+            </select></label>
+            <button data-icon="minus" data-symbol id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+            <output id="zoomValue" aria-live="polite" aria-label="Zoom level">100%</output>
+            <button data-icon="plus" data-symbol id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+            <button id="fitButton" data-icon="fit" data-symbol title="Fit image (F)">Fit image</button>
+            <div class="view-spacer"></div>
+            <button id="peekButton" data-icon="eye" data-symbol aria-pressed="false" title="Preview without marks (H)">Preview without marks</button>
+            <div id="alignmentHost"></div>
+            <button id="openMockupButton" data-icon="mockup" aria-label="Mockup" title="Arrange a mockup" class="view-action" type="button"><span>Mockup</span></button>
+            <button id="openReviewButton" data-icon="review" aria-label="Review" title="Compare changes" class="view-action" type="button"><span>Review</span></button>
+            <button id="togglePanel" data-icon="panel" data-symbol aria-controls="notesPanel" aria-expanded="true" title="Toggle notes (&#92;)">Toggle notes</button>
+          </div>
+          <div id="canvasStage" class="canvas-stage" tabindex="0" aria-label="Scrollable screenshot viewport">
+            <div id="canvasFrame" class="canvas-frame">
+            <canvas id="annotationCanvas"></canvas>
+            <div id="emptyScreenshots" class="empty-screenshots" hidden>Add a screenshot below, paste an image, or capture another page.</div>
+            <div id="canvasLoading" class="canvas-loading">
+              <div class="loading-orbit" aria-hidden="true"></div>
+              <span>Preparing screenshot…</span>
+            </div>
+            </div>
+          </div>
+          <div id="cropActions" class="crop-actions" hidden>
+            <button id="cancelCropButton" class="button compact" type="button">Cancel</button>
+            <button id="applyCropButton" class="button compact primary" type="button">Apply crop</button>
+          </div>
+          <div id="screenshotStrip" class="screenshot-strip" aria-label="Screenshots — click and press Ctrl+V, or right-click to paste an image" tabindex="0" title="Click and press Ctrl+V, or right-click anywhere here to paste a screenshot">
+            <div id="screenshotTabs" class="screenshot-tabs" role="tablist" aria-label="Choose screenshot"></div>
+            <button id="addScreenshotButton" class="button compact" data-icon="plus" type="button" aria-label="Add screenshot" title="Add images · Drop files or paste (Ctrl+V)"><span>Add</span></button>
+            <input id="screenshotFiles" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" multiple hidden />
+          </div>
+          <footer class="source-bar">
+            <div>
+              <strong id="pageTitle">Loading page…</strong>
+              <a id="pageUrl" href="#" target="_blank" rel="noreferrer"></a>
+            </div>
+            <span id="captureTime" class="visually-hidden"></span>
+            <span id="imageSize"></span>
+            <button id="keyHelp" data-icon="keyboard" data-symbol title="Keyboard shortcuts (?)">Keyboard shortcuts</button>
+            <button id="draftStatus" class="draft-status" type="button" disabled></button>
+          </footer>
+        </section>
+
+        <aside class="note-panel" id="notesPanel" aria-label="Notes">
+          <div id="panelGrip" role="separator" tabindex="0" aria-label="Notes width" aria-orientation="vertical" title="Drag to resize · Double-click to reset"></div>
+          <div class="list-selector">
+            <label>
+              <span class="visually-hidden">Current list</span>
+              <select id="activeListSelect" aria-label="Current list"></select>
+            </label>
+            <button id="manageListsButton" data-icon="list" data-symbol title="Manage lists">Manage lists</button>
+            <button id="panelClose" data-icon="close" data-symbol title="Back to canvas">Back to canvas</button>
+          </div>
+          <div id="noteTools" class="note-tools">
+            <h2>Notes</h2><span id="noteCount"></span>
+            <button id="showGeneral" data-icon="note" data-symbol title="Add or edit an overall note">Overall note</button>
+            <button id="currentOnly" data-icon="filter" data-symbol aria-pressed="false" title="Show only this screenshot">Only this screenshot</button>
+            <button id="compactCards" data-icon="compact" data-symbol aria-pressed="false" title="Compact notes">Compact notes</button>
+            <button id="findBox" data-icon="search" data-symbol title="Find a box (Ctrl+F)" aria-keyshortcuts="Control+f">Find</button>
+          </div>
+          <div class="panel-scroll">
+            <article id="measurementPanel" class="measurement-panel" hidden>
+              <h2>Measure</h2>
+              <label class="field">Measurement type<select id="measureKind" aria-label="Measurement type"><option value="box">Box ratio and size</option><option value="gap">Gap / spacing</option></select></label>
+              <p>Excluded from exports</p>
+              <label class="field">Ratio preset
+                <select id="measurePreset" aria-label="Measurement ratio preset">
+                  <option value="free">Free — adjust any ratio</option>
+                  <option value="16:9">16:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option>
+                  <option value="9:16">9:16</option><option value="3:2">3:2</option><option value="2:3">2:3</option>
+                  <option value="4:5">4:5</option><option value="16:10">16:10</option><option value="21:9">21:9</option><option value="32:9">32:9</option>
+                </select>
+              </label>
+              <output id="measureRatio" aria-label="Measurement ratio">Draw a box to measure</output>
+              <div id="measureDetails" class="measurement-details"></div>
+              <div class="measurement-dimensions">
+                <label class="field">Width (px)<input id="measureWidth" aria-label="Measurement width" type="number" min="1" step="any" disabled /></label>
+                <label class="field">Height (px)<input id="measureHeight" aria-label="Measurement height" type="number" min="1" step="any" disabled /></label>
+              </div>
+              <p id="measureHelp">Drag the handles or enter dimensions to adjust.</p>
+              <div class="measurement-actions">
+                <button id="measureCopy" class="button compact" type="button" disabled>Copy measurement</button>
+                <button id="measureClear" class="button compact" type="button" disabled>Clear measurement</button>
+                <button id="measureBack" class="button compact" type="button">Back to annotations</button>
+              </div>
+            </article>
+            <article id="generalCommentCard" class="region-card general-comment-card">
+              <label>
+                <span class="visually-hidden">Comment for the whole image</span>
+                <textarea
+                  id="generalComment"
+                  maxlength="2000"
+                  placeholder="Describe what should change…"
+                  aria-label="Comment for the whole image"
+                ></textarea>
+                <small><span id="generalCommentCount">0</span>/2000</small>
+              </label>
+            </article>
+            <div id="regionList" class="region-list"></div>
+            <div id="panelEmpty" hidden>
+              <button id="startBox" class="button ghost" data-icon="rectangle" type="button">Draw a box</button>
+              <button id="showAll" class="button ghost" data-icon="list" type="button" hidden>Show all notes</button>
+            </div>
+          </div>
+
+          <footer class="panel-footer">
+            <p id="originalNotice" hidden>ZIPs include originals, even after cropping or blur.</p>
+            <div class="panel-actions">
+              <div class="primary-actions">
+                <button id="addToListButton" class="button" data-icon="plus" type="button">Add to List</button>
+                <button id="completeButton" class="button primary" title="Save ZIP with originals, copy the summary and clear the list (Ctrl+Enter)" type="button">Complete</button>
+              </div>
+              <button id="discardButton" class="button ghost discard-action danger" type="button" data-icon="trash" data-symbol title="Discard draft">Discard</button>
+            </div>
+          </footer>
+        </aside>
+      </section>
+    </main>
+
+    <dialog id="discardDialog" class="workflow-dialog" aria-labelledby="discardTitle">
+      <form method="dialog">
+        <h2 id="discardTitle">Discard this draft?</h2>
+        <p id="discardDetails"></p>
+        <div class="dialog-actions">
+          <button type="submit" class="button" value="cancel" autofocus>Keep editing</button>
+          <button type="button" class="button danger" id="confirmDiscard">Discard draft</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="shortcuts" class="workflow-dialog" aria-labelledby="shortcutsTitle">
+      <form method="dialog">
+        <header><h2 id="shortcutsTitle">Shortcuts</h2><button data-icon="close" data-symbol>Close shortcuts</button></header>
+        <div class="shortcut-list">
+          <div>Select <kbd>V</kbd></div><div>Box <kbd>B</kbd></div>
+          <div>Move <kbd>M</kbd></div><div>Remove <kbd>R</kbd></div>
+          <div>Measure <kbd>D</kbd></div><div>Crop <kbd>C</kbd></div>
+          <div>Fit image <kbd>F</kbd></div><div>Hide marks <kbd>H</kbd></div>
+          <div>Pan <kbd>Space + drag</kbd></div><div>Zoom <kbd>Ctrl + wheel</kbd></div>
+          <div>Nudge <kbd>Arrows</kbd></div><div>10 pixels <kbd>Shift + arrows</kbd></div>
+          <div>Duplicate <kbd>Ctrl + D</kbd></div><div>Notes <kbd>&#92;</kbd></div>
+          <div>Group <kbd>Ctrl + G</kbd></div><div>Find <kbd>Ctrl + F</kbd></div>
+          <div>Undo <kbd>Ctrl + Z</kbd></div><div>Redo <kbd>Ctrl + Shift + Z</kbd></div>
+          <div>Reorder <kbd>Alt + ← / →</kbd></div><div>Next image <kbd>]</kbd></div>
+          <div>Previous image <kbd>[</kbd></div><div>Complete <kbd>Ctrl + Enter</kbd></div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="boxFinder" aria-labelledby="finderTitle">
+      <header>
+        <h2 id="finderTitle">Find a box</h2>
+        <button type="button" class="icon-button" id="closeFinder" aria-label="Close search">×</button>
+      </header>
+      <input type="search" id="boxQuery" placeholder="Box number, instruction or screenshot…" aria-label="Find a box" />
+      <div class="finder-filter">
+        <label><input type="checkbox" id="onlyIncomplete" /> Needs input</label>
+        <span id="finderCount" role="status"></span>
+      </div>
+      <div id="boxResults"></div>
+    </dialog>
+
+    <template id="regionTemplate">
+      <article class="region-card">
+        <div class="region-heading">
+          <span class="region-number"></span>
+          <span class="move-kind" hidden></span>
+          <div class="region-actions" hidden>
+            <button class="redraw-button" type="button" data-redraw-role="source">Redraw source</button>
+            <button class="redraw-button" type="button" data-redraw-role="destination">Redraw destination</button>
+          </div>
+        </div>
+        <label class="instruction-field">
+          <span class="visually-hidden">Comment for numbered box</span>
+          <textarea maxlength="2000" placeholder="Describe what should change…"></textarea>
+          <small><span class="character-count">0</span>/2000</small>
+        </label>
+      </article>
+    </template>
+
+    <dialog id="addDialog" class="workflow-dialog">
+      <form id="addForm" method="dialog">
+        <h2>Add to list</h2>
+        <label class="field">
+          <span>List</span>
+          <select id="addListSelect"></select>
+        </label>
+        <div class="dialog-actions">
+          <button id="cancelAddButton" class="button ghost" type="button">Cancel</button>
+          <button class="button primary" type="submit">Add</button>
+        </div>
+      </form>
+    </dialog>
+
+    <section id="nextActionOverlay" class="success-overlay" hidden>
+      <div class="success-card next-action-card">
+        <img src="../icons/icon-128.png" alt="" class="success-logo" />
+        <h2>Added to <span id="savedListName"></span></h2>
+        <p>What do you want to do next?</p>
+        <div class="next-actions">
+          <button id="completeSavedListButton" class="button primary" type="button">Complete list</button>
+          <button id="newListAndCloseButton" class="button" type="button" aria-label="Annotate another in a new list">New list</button>
+          <button id="sameListAndCloseButton" class="button" type="button" aria-label="Annotate another in the same list">Keep collecting</button>
+          <button id="closeAfterSaveButton" class="button ghost" type="button">Close</button>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="newListDialog" class="workflow-dialog">
+      <form id="newListForm" method="dialog">
+        <h2>New list</h2>
+        <label class="field">
+          <span>Name</span>
+          <input id="newListName" maxlength="100" autocomplete="off" placeholder="Design review" />
+        </label>
+        <div class="dialog-actions">
+          <button id="cancelNewListButton" class="button ghost" type="button">Cancel</button>
+          <button class="button primary" type="submit">Create &amp; close</button>
+        </div>
+      </form>
+    </dialog>
+
+    <section id="errorState" class="error-state" hidden>
+      <div class="error-card">
+        <img src="../icons/icon-128.png" alt="" class="error-logo" />
+        <h1>Chrome could not capture this page</h1>
+        <p id="errorMessage"></p>
+        <p class="error-hint">
+          Browser settings pages, the Chrome Web Store, and some protected tabs cannot be captured.
+          Open a normal website and try again.
+        </p>
+        <button id="errorQueueButton" class="button" type="button">Open notes</button>
+        <button id="retryDraftButton" class="button primary" type="button" hidden>Retry draft recovery</button>
+      </div>
+    </section>
+
+    <div id="screenshotPasteMenu" class="screenshot-paste-menu" role="menu" aria-label="Screenshot actions" hidden>
+      <button id="copyScreenshotButton" type="button" role="menuitem" hidden>Copy screenshot</button>
+      <button id="copyAnnotatedButton" type="button" role="menuitem" hidden>Copy with annotations</button>
+      <button id="renameScreenshotButton" type="button" role="menuitem" hidden>Rename screenshot</button>
+      <button id="pasteScreenshotButton" type="button" role="menuitem">Paste screenshot</button>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="editor.js"></script>
+  </body>
+</html>

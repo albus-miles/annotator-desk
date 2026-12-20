@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Implementation review · Annotator Desk</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="design.css">
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <header>
+    <h1 class="brand"><img src="../icons/mark.svg" alt="Annotator Desk">Review</h1>
+    <div class="actions">
+      <button id="addUpdated" class="button" data-icon="plus" aria-label="Add updated screenshot" title="Add updated screenshot">Update</button>
+      <input id="updatedFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <button id="exportComparison" class="button" data-icon="image" aria-label="Export comparison PNG" title="Export comparison PNG">Compare PNG</button>
+      <button id="exportReport" class="button primary" data-icon="download" aria-label="Export review report" title="Export review report">Report</button>
+    </div>
+  </header>
+  <main>
+    <section class="comparison">
+      <div class="compare-controls">
+        <label>Original<select id="originalSelect" aria-label="Original screenshot"></select></label>
+        <label>Updated<select id="updatedSelect" aria-label="Updated screenshot"></select></label>
+        <label class="view-option"><span class="visually-hidden">View</span><select id="viewMode" aria-label="Review view">
+          <option value="side">Side by side</option><option value="slider">Reveal slider</option>
+        </select></label>
+        <label title="Show reference boxes on the original and exported pair"><input id="showReferences" type="checkbox" checked aria-label="Show reference boxes">Boxes</label>
+      </div>
+      <div id="comparisonWarning" class="warning" hidden></div>
+      <label id="sliderControls" hidden>Updated <input id="reveal" type="range" min="0" max="100" value="50" aria-label="Updated reveal"> Original</label>
+      <div id="imageViewport">
+        <div id="sideView">
+          <figure>
+            <figcaption id="originalCaption">Original</figcaption>
+            <div class="reference-stage"><img id="originalImage" alt="Original screenshot"><svg id="referenceBoxes" aria-hidden="true"></svg></div>
+          </figure>
+          <figure><figcaption id="updatedCaption">Updated</figcaption><img id="updatedImage" alt="Updated screenshot"></figure>
+        </div>
+        <div id="sliderView" hidden>
+          <div id="overlayPanel">
+            <img id="sliderOriginal" alt="Original comparison image">
+            <div id="updatedLayer"><img id="sliderUpdated" alt="Updated comparison image"></div>
+            <div id="sliderLine"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div class="aside-title">
+        <h2>Changes</h2>
+        <select id="stateFilter" aria-label="Filter review items">
+          <option value="all">All</option><option value="pending">Pending</option><option value="wrong">Wrong</option>
+          <option value="missing">Missing</option><option value="done">Done</option>
+        </select>
+      </div>
+      <div id="reviewCounts" aria-live="polite"></div>
+      <div id="reviewItems"></div>
+      <p id="reviewEmpty" hidden>No matching changes</p>
+      <output id="status" role="status">Loading…</output>
+    </aside>
+  </main>
+  <script type="module" src="ui.js"></script>
+  <script type="module" src="review.js"></script>
+</body>
+</html>

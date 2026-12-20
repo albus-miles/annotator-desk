@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { reviewItemFingerprint } from '../src/design-sessions.js';
+const item={groupId:'region-1',number:1,text:'Open the weekly screen.',type:'behavior',options:{behavior:'navigate',destinationScreenshotId:'b',destinationLabel:'Screenshot 2 — Weekly',changeId:'region-1'},boxes:[{screenshotId:'a',x:10,y:20,width:100,height:40,groupId:'region-1'}]};
+const original=reviewItemFingerprint(item);
+assert.equal(reviewItemFingerprint({...item,number:7,options:{...item.options,destinationLabel:'Screenshot 4 — Renamed',changeId:'different-display-group'}}),original);
+assert.notEqual(reviewItemFingerprint({...item,text:'Open the monthly screen.'}),original);
+assert.notEqual(reviewItemFingerprint({...item,options:{...item.options,destinationScreenshotId:'c'}}),original);
+assert.notEqual(reviewItemFingerprint({...item,boxes:[{...item.boxes[0],x:11}]}),original);
+const move={...item,type:'move',move:{source:item.boxes[0],destination:{...item.boxes[0],x:200}}};
+assert.notEqual(reviewItemFingerprint(move),reviewItemFingerprint({...move,move:{...move.move,destination:{...move.move.destination,y:80}}}));
+assert.equal(reviewItemFingerprint({...item,boxes:[item.boxes[0],{...item.boxes[0],screenshotId:'b'}]}),reviewItemFingerprint({...item,boxes:[{...item.boxes[0],screenshotId:'b'},item.boxes[0]]}));
+assert.notEqual(reviewItemFingerprint({...item,sourceImages:[{id:'a',width:1000,height:600}]}),reviewItemFingerprint({...item,sourceImages:[{id:'a',width:800,height:600}]}));
+assert.equal(reviewItemFingerprint({...item,sourceImages:[{id:'a',width:1000,height:600,name:'Old name'}]}),reviewItemFingerprint({...item,sourceImages:[{id:'a',width:1000,height:600,name:'Renamed'}]}));
+console.log('PASS review fingerprints track request/geometry/destination changes while ignoring display names, numbers, change IDs and box order');

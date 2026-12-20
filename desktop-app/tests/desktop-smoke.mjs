@@ -1,0 +1,176 @@
+import { _electron as electron } from 'playwright';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+
+const output = path.resolve('output/playwright', new Date().toISOString().replace(/[:.]/g, '-'));
+const profile = path.join(output, 'profile');
+const downloads = path.join(output, 'downloads');
+await mkdir(downloads, { recursive: true });
+const errors = [];
+const checks = [];
+checks.push = (...items) => { console.log(`PASS ${items.join('; ')}`); return Array.prototype.push.apply(checks, items); };
+let app;
+async function launch() {
+  const env = { ...process.env, ANNOTATOR_TEST: '1', ANNOTATOR_TEST_PROFILE: profile, ANNOTATOR_TEST_OUTPUT: downloads };
+  delete env.ELECTRON_RUN_AS_NODE;
+  const instance = await electron.launch({ args: ['.', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-features=CalculateNativeWinOcclusion'], env });
+  instance.on('window', page => {
+    page.setDefaultTimeout(15000);
+    page.on('pageerror', error => errors.push(error.message));
+    // Electron handles beforeunload through the native will-prevent-unload event.
+    page.on('dialog', dialog => { if (dialog.type() !== 'beforeunload') void dialog.dismiss(); });
+  });
+  return instance;
+}
+async function getPage(name) {
+  const existing = app.windows().find(page => page.url().includes(name));
+  if (existing) return existing;
+  const page = app.windows().find(page => !page.url() || page.url() === 'about:blank') || await app.waitForEvent('window');
+  await page.waitForURL(`**/${name}*`);
+  return page;
+}
+async function drag(page, box, x1, y1, x2, y2) {
+  await page.mouse.move(box.x + box.width * x1, box.y + box.height * y1);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * x2, box.y + box.height * y2, { steps: 8 });
+  await page.mouse.up();
+}
+try {
+  app = await launch();
+  let home = await app.firstWindow();
+  await home.locator('.monitor-tile').first().waitFor({ state: 'attached' });
+  const displays = await home.evaluate(() => window.desktop.displays());
+  assert(displays.length > 0);
+  await home.screenshot({ path: path.join(output, 'capture-home.png') });
+  for (const display of displays) {
+    const result = await home.evaluate(async id => {
+      const image = await window.desktop.capture(id);
+      return { viewport: image.viewport, length: image.dataUrl.length };
+    }, display.id);
+    assert.equal(result.viewport.width, display.width);
+    assert.equal(result.viewport.height, display.height);
+    assert(result.length > 1000);
+    checks.push(`Native display capture ${display.width}x${display.height}`);
+  }
+  const invalidDisplay = await home.evaluate(() => window.desktop.capture('missing').then(() => false, () => true));
+  assert(invalidDisplay);
+  await home.locator('#timer').click();
+  await home.locator('[data-delay="3"]').click();
+  await home.locator('#capture').click();
+  await home.locator('#cancel').click();
+  await home.getByText('Capture canceled.', { exact: true }).waitFor();
+  assert.equal(app.windows().length, 1);
+  checks.push('Capture cancellation and disconnected-display error');
+  await home.locator('#timer').click();
+  await home.locator('[data-delay="0"]').click();
+  await home.locator('#capture').click();
+  let editor = await getPage('editor.html');
+  await editor.locator('#canvasLoading').waitFor({ state: 'hidden' });
+  await editor.locator('#generalComment').fill('Desktop acceptance test: preserve this whole-image instruction.');
+  const canvas = editor.locator('#annotationCanvas');
+  let bounds = await canvas.boundingBox();
+  await drag(editor, bounds, .1, .15, .32, .36);
+  await drag(editor, bounds, .52, .44, .76, .68);
+  assert.equal(await editor.locator('#regionList textarea').count(), 2);
+  await editor.locator('#regionList textarea').nth(0).fill('First region instruction.');
+  await editor.locator('#regionList textarea').nth(1).fill('Second region instruction.');
+  console.log('Checking undo/redo');
+  await editor.locator('#undoButton').click();
+  await editor.waitForFunction(() => document.querySelectorAll('#regionList textarea').length === 1);
+  await editor.locator('#redoButton').click();
+  await editor.waitForFunction(() => document.querySelectorAll('#regionList textarea').length === 2);
+  await editor.locator('#regionList textarea').nth(1).fill('Second region instruction.');
+  console.log('Checking crop');
+  await editor.getByRole('button', { name: 'Crop', exact: true }).click();
+  await drag(editor, bounds, .05, .05, .9, .9);
+  const previousWidth = await canvas.evaluate(element => element.width);
+  await editor.locator('#applyCropButton').click();
+  await editor.waitForFunction(width => document.querySelector('#annotationCanvas').width < width, previousWidth);
+  checks.push('Two region annotations, comments, undo/redo, and crop');
+  await editor.locator('#copyImageButton').click();
+  await editor.getByText('Annotated image copied.', { exact: true }).waitFor();
+  assert(await app.evaluate(({ app }) => !app.annotatorTestClipboard.readImage().isEmpty()));
+  checks.push('Native image clipboard IPC with isolated memory backend');
+  const pngPath = path.join(output, 'saved-annotation.png');
+  await app.evaluate(({ dialog }, filePath) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath }); }, pngPath);
+  await editor.locator('#saveImageButton').click();
+  await editor.getByText('Image saved.', { exact: true }).waitFor();
+  assert.equal((await readFile(pngPath)).subarray(1, 4).toString(), 'PNG');
+  checks.push('PNG save with native dialog response');
+  await editor.screenshot({ path: path.join(output, 'editor-annotated.png') });
+  await editor.locator('#addToListButton').click();
+  await editor.locator('#addDialog').getByRole('button', { name: 'Add', exact: true }).click();
+  await editor.locator('#nextActionOverlay').waitFor();
+  await editor.locator('#sameListAndCloseButton').click();
+  await home.locator('#lists').click();
+  let lists = await getPage('queue.html');
+  await lists.locator('.note-card').waitFor();
+  assert.equal(await lists.locator('.note-card').count(), 1);
+  await lists.locator('#renameButton').click();
+  await lists.locator('#nameInput').fill('Desktop acceptance');
+  await lists.locator('#saveNameButton').click();
+  await lists.getByRole('button', { name: 'Desktop acceptance 1', exact: true }).waitFor();
+  await app.close();
+  app = await launch();
+  home = await app.firstWindow();
+  await home.locator('#lists').click();
+  lists = await getPage('queue.html');
+  await lists.getByRole('button', { name: 'Desktop acceptance 1', exact: true }).waitFor();
+  assert.equal(await lists.locator('.note-card').count(), 1);
+  checks.push('Lists, originals, and annotations survive application restart');
+  await lists.locator('#completeListButton').click();
+  await lists.getByRole('heading', { name: 'This list is empty' }).waitFor({ timeout: 30000 });
+  const summary = await app.evaluate(({ app }) => app.annotatorTestClipboard.readText());
+  assert(!summary.includes(downloads));
+  assert(summary.startsWith('Item 1 - '));
+  assert(!summary.includes('Read START-HERE.md'));
+  assert(summary.includes('First region instruction.') && summary.includes('Second region instruction.'));
+  const archives = (await readdir(downloads)).filter(file => file.endsWith('.zip'));
+  assert.equal(archives.length, 1);
+  assert(summary.includes(archives[0]));
+  const zip = await readFile(path.join(downloads, archives[0]));
+  for (const entry of ['START-HERE.md', 'annotations.md', 'manifest.json', 'screenshots/', 'originals/']) assert(zip.includes(Buffer.from(entry)), `Missing ZIP entry ${entry}`);
+  assert(zip.includes(Buffer.from('First region instruction.')));
+  assert(zip.includes(Buffer.from('Second region instruction.')));
+  checks.push('ZIP contents, portable clipboard filename, and clear-with-list-preserved');
+  await lists.screenshot({ path: path.join(output, 'completed-list.png') });
+  const archiveName = archives[0];
+  const duplicate = await home.evaluate(({ filename }) => window.desktop.saveArchive(new Uint8Array([80,75,3,4]).buffer, filename), { filename: archiveName });
+  assert(duplicate.endsWith(' (1).zip'));
+  assert.deepEqual(await readFile(path.join(downloads, archiveName)), zip);
+  checks.push('Repeated exports never overwrite existing packages');
+  await app.evaluate(({ app, nativeImage }, filePath) => app.annotatorTestClipboard.writeImage(nativeImage.createFromPath(filePath)), pngPath);
+  await home.locator('#paste').click();
+  editor = await getPage('editor.html');
+  await editor.locator('#canvasLoading').waitFor({ state: 'hidden' });
+  assert.equal(await editor.locator('#pageTitle').textContent(), 'Clipboard image');
+  await editor.locator('#discardButton').click();
+  await app.evaluate(({ dialog }, filePath) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] }); }, pngPath);
+  await home.locator('#import').click();
+  editor = await getPage('editor.html');
+  await editor.locator('#canvasLoading').waitFor({ state: 'hidden' });
+  assert.equal(await editor.locator('#pageTitle').textContent(), 'saved-annotation.png');
+  checks.push('Paste and image import open in the same editor');
+  await editor.locator('#generalComment').fill('Unsaved close protection');
+  await app.evaluate(({ app }) => { app.annotatorTestDiscardChanges = false; });
+  await editor.evaluate(() => window.desktop.closeWindow());
+  assert(!editor.isClosed());
+  await editor.locator('#generalComment').waitFor();
+  checks.push('Unsaved annotation close can be canceled');
+  await editor.locator('#discardButton').click();
+  await Promise.all([editor.waitForEvent('close'),editor.locator('#confirmDiscard').click()]);
+  const prefs = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().map(win => {
+    const prefs = win.webContents.getLastWebPreferences();
+    return { nodeIntegration: prefs.nodeIntegration, contextIsolation: prefs.contextIsolation, sandbox: prefs.sandbox };
+  }));
+  assert(prefs.every(p => !p.nodeIntegration && p.contextIsolation && p.sandbox));
+  assert.deepEqual(errors, []);
+  checks.push('Sandboxed windows and zero renderer errors');
+  await writeFile(path.join(output, 'results.json'), JSON.stringify({ checks, errors, displays, output }, null, 2));
+  console.log(JSON.stringify({ passed: checks.length, checks, output }, null, 2));
+} catch (error) {
+  console.error(JSON.stringify({ completed: checks, errors, windows: app?.windows().map(page => page.url()) }));
+  if (app) for (const page of app.windows()) console.error(await page.locator('#toast, #status, #errorMessage').allTextContents());
+  throw error;
+} finally { if (app) { await app.evaluate(({ app }) => app.exit(0)).catch(() => {}); await app.close().catch(() => {}); } }

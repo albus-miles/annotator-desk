@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Layout mockup · Annotator Desk</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="design.css">
+  <link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+  <header>
+    <h1 class="brand"><img src="../icons/mark.svg" alt="Annotator Desk">Mockup</h1>
+    <div class="actions">
+      <button id="exportPair" class="button" data-icon="download" aria-label="Export Original / Proposed" title="Export original and proposed images">Export pair</button>
+      <button id="addProposed" class="button primary" data-icon="plus" aria-label="Add proposed screenshot">Add proposal</button>
+    </div>
+  </header>
+  <main>
+    <section class="workspace">
+      <div class="tools">
+        <div class="mode-group">
+          <button id="selectMode" class="button compact active" type="button" aria-label="Select from original" data-icon="rectangle">Select</button>
+          <button id="arrangeMode" class="button compact" type="button" aria-label="Arrange pieces" data-icon="move">Arrange</button>
+        </div>
+        <button id="undo" data-icon="undo" data-symbol title="Undo (Ctrl+Z)">Undo</button>
+        <button id="redo" data-icon="redo" data-symbol title="Redo (Ctrl+Shift+Z)">Redo</button>
+        <span id="mockupViewBadge" class="proposed-badge" data-view="source">ORIGINAL SOURCE</span>
+      </div>
+      <div id="canvasViewport"><canvas id="mockupCanvas" aria-label="Original source selection canvas"></canvas></div>
+    </section>
+    <aside>
+      <div class="aside-title"><h2>Pieces</h2><button id="reset" data-icon="refresh" data-symbol>Reset proposed layout</button></div>
+      <p id="mockupHelp">Select a region to lift.</p>
+      <label class="fill">Background <input id="fillColor" type="color" value="#ffffff" aria-label="Fill behind lifted content"></label>
+      <button id="lift" class="button primary" disabled data-icon="plus">Lift selection</button>
+      <div class="row">
+        <button id="duplicate" class="button compact" disabled data-icon="copy" aria-label="Duplicate piece">Duplicate</button>
+        <button id="hidePiece" class="button compact" disabled>Hide piece</button>
+      </div>
+      <label class="check"><input id="lockRatio" type="checkbox" checked> Keep piece proportions</label>
+      <div id="pieceList"></div>
+      <output id="status" role="status">Loading…</output>
+    </aside>
+  </main>
+  <script type="module" src="ui.js"></script>
+  <script type="module" src="mockup.js"></script>
+</body>
+</html>
