@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Latency</title>
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=1080"><style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:22px "Segoe UI Variable Text",system-ui,sans-serif;background:#0c0c0f;color:#f9fafc;letter-spacing:-.02em}
+body{margin:0;display:grid;min-height:100vh;place-items:center}
+.panel{width:1080px;height:675px;padding:42px 48px 34px;background:linear-gradient(135deg,#1c1e23,#141519);position:relative}
+header,.metric,.row,.tag{display:flex;align-items:center;gap:18px}
+header{justify-content:space-between}
+h1{font-size:27px;font-weight:560;letter-spacing:-.04em;margin:0;color:#d8dade}
+h1 i{font-style:normal;font-size:28px;font-weight:350;color:#71747d;padding:0 10px}
+.tag{font-weight:520;color:#c3c7d0;padding:10px 17px;gap:12px;background:#23262c;border:1px solid #373941;border-radius:12px}
+.tag svg{width:23px}
+.metric{font-size:78px;font-weight:590;letter-spacing:-.08em;line-height:1;gap:12px;margin-top:32px;font-variant-numeric:tabular-nums}
+.metric span{font-size:43px;letter-spacing:-.055em;color:#a8acb4;font-weight:455;margin-top:21px}
+.row{justify-content:space-between}
+span.key{font:22px Consolas,monospace;letter-spacing:0;color:#b9bac5;display:flex;align-items:center;gap:12px;margin-top:50px}
+.key b{width:14px;height:14px;background:#c0a2ff;border-radius:4px}
+canvas{display:block;width:984px;height:422px;margin-top:18px}
+.panel{transform-origin:center center;}@media(max-width:1079px){body{display:block;overflow:hidden}.panel{transform-origin:0 0;transform:scale(calc(100vw / 1080px))}}</style>
+<section class="panel">
+ <header><h1>API <i>/</i> Latency</h1><div class="tag"><svg fill="none" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"/><path d="M10 5v5l4 2"/></svg>Last hour</div></header>
+ <div class="row"><div class="metric">142 <span>ms</span></div><span class="key"><b></b>P95</span></div>
+ <canvas width="984" height="422"></canvas>
+</section>
+<script>
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const samples = Array.from({length:121},(_,i)=>{
+  const peak=(k,s,a)=>a*Math.exp(-(((i-k)/s)**2));
+  return Math.round(92 + 24*Math.sin(i*.153) + 8*Math.sin(i*2.4) + 13*Math.cos(.4*i) +
+    peak(24,1.3,114) + peak(46,3,80) + peak(74,1.3,229) + peak(81,1,74) + peak(97,7,63) + peak(110,1,95));
+});
+samples[120]=142;
+const x=i=>70+895*i/120;
+const y=i=>373-345*samples[i]/320;
+function render(){
+ const c=ctx;
+ c.clearRect(0,0,984,422);
+ c.font='20px Consolas, monospace';
+ c.textBaseline='middle';c.fillStyle='#8a8d97';
+ for(let row=0;row<=4;row++){
+  const v=373-345*row/4;
+  c.fillText(String(row*80),0,v);
+  c.beginPath();c.moveTo(70,v);c.lineTo(965,v);c.lineWidth=1;c.strokeStyle='#303139';c.stroke();
+ }
+ c.save();c.textAlign='center';
+ for(let i=0;i<6;i++)c.fillText('12:'+String(i*10).padStart(2,'0'),x(i*20),408);
+ c.textAlign='right';c.fillText('13:00',966,408);
+ c.restore();
+ c.beginPath();
+ for(let i=0;i<samples.length;i++){
+  if(i===0)c.moveTo(x(i),y(i));else c.lineTo(x(i),y(i));
+ }
+ c.strokeStyle='#b99aff';c.lineWidth=4;c.lineJoin='round';c.stroke();
+ c.lineTo(x(120),373);c.lineTo(x(0),373);c.closePath();
+ const fill=c.createLinearGradient(0,33,0,385);fill.addColorStop(0,'#9b67ff9c');fill.addColorStop(1,'#7344ff03');
+ c.fillStyle=fill;c.fill();
+ c.beginPath();c.arc(x(120),y(120),6,0,Math.PI*2);c.fillStyle='#bd9cff';c.fill();
+}
+render();
+window.ready=true;
+
+// Resolve the nearest 30-second sample in chart coordinates.
+function hover(clientX) {
+  const box = canvas.getBoundingClientRect();
+  const relative = (clientX - box.left) * canvas.width / box.width;
+  const i = Math.round((relative - x(0)) / (x(1) - x(0)));
+  render();
+  if (i < 0 || i >= samples.length) return;
+  const time = i === 120 ? '13:00:00' : '12:' + String(Math.floor(i / 2)).padStart(2, '0') + (i % 2 ? ':30' : ':00');
+  const px = x(i), py = y(i);
+  const left = px > 660 ? px - 308 : px + 24;
+  const top = Math.min(288, Math.max(8, py - 45));
+  ctx.save();
+  ctx.strokeStyle = '#dbcdffc0';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(px, 23);
+  ctx.lineTo(px, 374);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#c0a2ff43';
+  ctx.beginPath(); ctx.arc(px, py, 18, 0, 2 * Math.PI); ctx.fill();
+  ctx.strokeStyle = '#f5efff'; ctx.lineWidth = 3;
+  ctx.fillStyle = '#9961ff';
+  ctx.beginPath(); ctx.arc(px, py, 7, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f4f1ff';
+  ctx.beginPath(); ctx.roundRect(left, top, 284, 68, 14); ctx.fill();
+  ctx.font = '22px Consolas, monospace'; ctx.fillStyle = '#443e5a';
+  ctx.fillText(time, left+20, top+35);
+  ctx.fillStyle = '#170d2d'; ctx.font = 'bold 24px Consolas, monospace';
+  ctx.textAlign = 'right';
+  ctx.fillText(samples[i]+' ms',left+264,top+35);
+  ctx.restore();
+}
+canvas.addEventListener('pointermove', e=>hover(e.clientX));
+canvas.addEventListener('pointerdown', e=>hover(e.clientX));
+canvas.addEventListener('pointerleave', render);
+
+</script>
+</html>

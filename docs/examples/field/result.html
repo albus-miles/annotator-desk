@@ -1,0 +1,168 @@
+<!doctype html>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field</title>
+<link rel="icon" href="data:,">
+<style>
+body{margin:0;display:grid;place-items:center;background:#050608;min-height:100vh;color:white;overflow:hidden}
+canvas{display:block;width:min(100vw,100vh);aspect-ratio:1;touch-action:none}
+</style>
+<canvas width="1200" height="1200" aria-label="A rotating sphere of points inside an outer halo"></canvas>
+<script type="module">
+function makeField(canvas){
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
+  if(!gl){
+    const note=document.createElement('p');
+    note.textContent='This example needs WebGL 2. You can still view the marked PNG.';
+    note.style.cssText='max-width:26ch;font:24px/1.4 system-ui;color:#e6e7eb;text-align:center';
+    canvas.replaceWith(note);
+    return ()=>{};
+  }
+  const pass=(vertex,fragment)=>{
+    const program=gl.createProgram();
+    for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+      const s=gl.createShader(kind);gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+source);
+      gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(program,s);
+    }
+    gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+    return program;
+  };
+  const base=pass(`
+    out vec2 pos;
+    void main(){
+      pos=vec2(gl_VertexID==1?3.0:-1.0,gl_VertexID==2?3.0:-1.0);
+      gl_Position=vec4(pos,0.,1.);
+    }`,`
+    in vec2 pos;
+    out vec4 rgba;
+    void main(){
+      vec2 q=pos*1.5;
+      float r=length(q);
+      float core=exp(-3.*r*r);
+      float corona=exp(-11.*pow(abs(r-.98),2.));
+      float right=clamp(.53+.6*q.y+.27*q.x,0.,1.);
+      float grit=fract(sin(dot(pos,vec2(8234.11,5213.788)))*256.654);
+      vec3 rgb=vec3(.011,.014,.022)+vec3(.027,.048,.086)*core+grit*.011;
+      rgb+=mix(vec3(.21,.054,.005),vec3(.035,.07,.16),right)*corona*(.25+.5*abs(q.x));
+      rgba=vec4(rgb,1.);
+    }`);
+  const dots=pass(`
+    uniform float t;
+    uniform vec2 cursor;
+    out vec3 tint;
+    out float hard;
+    const float tau=6.283185307;
+    float hash(float k){return fract(sin(k*31.714+91.03)*9784.125);}
+    mat2 turn(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+    void main(){
+      float i=float(gl_VertexID);
+      float a=hash(i),b=hash(i+11621.5),seed=hash(i*.412+75.);
+      float depth,sz;
+      vec2 screen;
+      if(i<42000.){
+        float row=floor(i/280.);
+        float phi=tau*mod(i,280.)/280.+row*.011+t*.22;
+        float theta=acos(1.-2.*(row+.5)/150.);
+        float sine=sin(theta);
+        vec3 p=vec3(sine*cos(phi),cos(theta),sine*sin(phi));
+        float wave=sin(5.5*p.x+3.*p.z-1.65*t)*cos(4.*p.y+1.27*t);
+        float swirl=.45*sin(8.*p.y+4.*p.z-t)+.48*wave;
+        float ripple=.09*sin(9.*p.z+6.*p.x+1.68*t);
+        float shell=.735+.077*swirl+.29*ripple+.007*(a-.5);
+        p.xz=turn(1.12*p.y+.35*swirl)*p.xz;
+        p.yz=turn(-.39-.16*sin(t*.5))*p.yz;
+        p.xy=turn(.47)*p.xy;
+        p*=shell;
+        depth=p.z*.5+.5;
+        float perspective=1./(1.-.195*p.z);
+        screen=p.xy*perspective;
+        float v=clamp(.58+p.y*.46+p.x*.21+p.z*.14-wave*.27,0.,1.);
+        tint=mix(vec3(1.,.255,.052),vec3(.11,.50,1.),smoothstep(.17,.72,v));
+        tint=mix(tint,vec3(.73,.89,1.),smoothstep(.7,1.,v)*.72);
+        float lit=(.2+1.76*pow(depth,2.))*(.43+.57*b);
+        tint*=lit*(.75+.62*wave+.38*swirl);
+        sz=(1.45+3.18*depth)*(.88+.24*a);
+        // Core particles only. Treat the orange halo as a protected layer.
+        vec2 pixel = vec2(600.) + screen * vec2(400., -400.);
+        vec2 delta = pixel - cursor;
+        float d = length(delta);
+        const float radius = 160.;
+        if (d > .0001 && d < radius) {
+          vec2 protectedEdge = clamp(pixel, vec2(784.,300.), vec2(1088.,464.));
+          float clearance = max(0., length(pixel - protectedEdge) - 7.);
+          float weight = 1. - smoothstep(0., radius, d);
+          float shift = min(clearance, weight * (radius - d) * .93);
+          screen += (delta / d) * shift / vec2(400., -400.);
+          tint += vec3(.28,.53,.77) * min(1.,shift / 55.);
+          sz += min(1.65,shift / 48.);
+        }
+        hard=1.5;
+      }else if(i<74500.){
+        float q=i-42000.;
+        float angle=q*2.39996323-t*.54;
+        float radial=1.+.085*sin(angle*3.+t*.54)+.064*sin(angle*6.-t);
+        float offset=pow(abs(2.*b-1.),2.6)*sign(b-.5);
+        float r=radial+offset*.21+.05*sin(q*.00084);
+        vec3 p=vec3(r*cos(angle),.074*sin(angle*4.+t*1.61)+.11*offset,r*sin(angle));
+        p.yz=turn(.29+.09*sin(.71*t))*p.yz;
+        p.xy=turn(-.41+.075*sin(.65*t))*p.xy;
+        if(p.z<0.&&length(p.xy)<.76)p.xy+=vec2(8.);
+        depth=p.z*.5+.5;
+        screen=p.xy/(1.-.122*p.z);
+        tint=mix(vec3(.84,.067,.006),vec3(1.,.66,.24),a*a*a);
+        tint*=(.15+.6*depth)*(.22+.87*seed);
+        sz=1.3+2.05*seed;
+        hard=1.22;
+      }else{
+        float r=.85+pow(seed,.7);
+        float theta=i*2.4+t*.013;
+        screen=r*vec2(cos(theta),sin(theta));
+        tint=mix(vec3(.97,.35,.18),vec3(.36,.58,.94),b)*(.18+.37*a);
+        sz=.79+2.*a;hard=.85;
+      }
+      gl_Position=vec4(screen/1.5,0.,1.);
+      gl_PointSize=sz;
+    }`,`
+    in vec3 tint;
+    in float hard;
+    out vec4 rgba;
+    void main(){
+      float k=dot(gl_PointCoord-.5,gl_PointCoord-.5)*4.;
+      if(k>1.)discard;
+      rgba=vec4(tint*pow(max(1.-k,0.),hard),1.);
+    }`);
+  return (t,pointer={x:-500,y:-500})=>{
+    gl.viewport(0,0,canvas.width,canvas.height);
+    gl.disable(gl.BLEND);
+    gl.useProgram(base);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+    gl.useProgram(dots);
+    gl.uniform1f(gl.getUniformLocation(dots,'t'),t);
+    gl.uniform2f(gl.getUniformLocation(dots,'cursor'),pointer.x,pointer.y);
+    gl.drawArrays(gl.POINTS,0,80500);
+  };
+}
+
+
+
+const el=document.querySelector('canvas'),draw=makeField(el);
+const pointer={x:-500,y:-500};
+function update(e){
+ const rect=el.getBoundingClientRect();
+ pointer.x=(e.clientX-rect.left)*1200/rect.width;
+ pointer.y=(e.clientY-rect.top)*1200/rect.height;
+}
+el.onpointermove=el.onpointerdown=update;
+el.onpointerleave=()=>pointer.x=pointer.y=-500;
+const frozen=new URL(location.href).searchParams.get('at');
+let first;
+function loop(ms){
+ first??=ms;
+ draw(frozen===null?(ms-first)/1000:Number(frozen),pointer);
+ window.ready=true;
+ if(frozen===null&&el.isConnected)requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+</script>

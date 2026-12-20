@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Annotator Desk</title>
+  <link rel="stylesheet" href="common.css" />
+  <link rel="stylesheet" href="welcome.css" />
+</head>
+<body>
+  <main class="welcome">
+    <h1 class="brand"><img src="../icons/mark.svg" alt="" />Annotator Desk</h1>
+    <div class="example" aria-hidden="true">
+      <div class="sheet">
+        <span></span><b></b><b></b>
+        <div class="target"><i>1</i></div>
+      </div>
+      <div class="example-card"><i>1</i><span>Align these buttons.</span></div>
+    </div>
+    <p>On a web page, click the Annotator Desk icon or press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Y</kbd>.</p>
+    <div class="actions">
+      <button id="startButton" class="button primary" type="button" data-icon="camera">Start capturing</button>
+      <a class="button" href="queue.html" data-icon="list">Lists</a>
+    </div>
+  </main>
+  <script type="module" src="ui.js"></script>
+  <script type="module" src="welcome.js"></script>
+</body>
+</html>

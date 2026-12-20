@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
+  <title>Annotator Desk</title>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="capture.css">
+</head>
+<body>
+  <main class="capture-shell">
+    <header class="window-header">
+      <h1 class="brand"><img src="../icons/mark.svg" alt="">Annotator Desk</h1>
+      <div class="window-actions">
+        <button id="lists" class="button ghost" data-icon="list">Lists</button>
+        <button id="settings" data-icon="settings" data-symbol>Settings</button>
+        <button id="minimize" data-icon="minus" data-symbol>Minimize</button>
+        <button id="close" data-icon="close" data-symbol>Close</button>
+      </div>
+    </header>
+    <section class="capture-card" aria-label="Screen capture">
+      <div class="section-heading">
+        <h2>Displays</h2>
+        <p id="selectedDisplay" class="selected-display"></p>
+        <button id="refresh" data-icon="refresh" data-symbol>Refresh displays</button>
+      </div>
+      <div id="monitorLayout" class="monitor-layout" role="group" aria-label="Select a display"></div>
+      <div class="capture-actions">
+        <button id="capture" class="button primary" data-icon="camera" aria-label="Capture screenshot" title="Capture selected screen (Enter)">Capture <kbd>Enter</kbd></button>
+        <div class="timer-control"><button id="timer" class="button timer-button" aria-label="Capture delay: off" aria-haspopup="menu" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M9 2h6M12 2v4m6 1 2-2M12 10v5"/></svg><span id="delayLabel">Off</span></button><div id="delayMenu" class="delay-menu" role="menu" aria-label="Capture delay" hidden><button data-delay="0" role="menuitemradio" aria-checked="true">No delay</button><button data-delay="3" role="menuitemradio" aria-checked="false">3 seconds</button><button data-delay="5" role="menuitemradio" aria-checked="false">5 seconds</button><button data-delay="10" role="menuitemradio" aria-checked="false">10 seconds</button></div></div>
+        <button id="cancel" class="button" hidden>Cancel</button>
+        <div class="import-actions">
+          <button id="import" class="button" data-icon="folder" aria-label="Open images" title="Open one or more images (Ctrl+O)">Open</button>
+          <button id="paste" class="button" data-icon="paste" aria-label="Paste image" title="Paste image">Paste <kbd>Ctrl+V</kbd></button>
+        </div>
+      </div>
+    </section>
+    <section class="recent-section" aria-labelledby="recentTitle">
+      <div class="section-heading">
+        <h2 id="recentTitle">Recent</h2>
+        <span id="recentSource" title="Recent captures"></span>
+        <span id="recentCount"></span>
+      </div>
+      <div id="recentScreenshots" class="recent-grid"></div>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle"><form id="settingsForm"><h2 id="settingsTitle">Screenshot settings</h2><label class="field"><span>Screenshots folder</span><div class="folder-input"><input id="screenshotFolder" type="text" placeholder="Choose a folder" autocomplete="off"><button id="browseFolder" type="button" class="button">Browse…</button></div></label><p class="settings-hint">Show the five newest images in this folder.</p><label class="save-captures-option"><input id="saveCapturesToFolder" type="checkbox" checked>Save captures here</label><p class="settings-hint">Clear the path to use local history.</p><p id="settingsError" role="alert"></p><div class="settings-actions"><button id="cancelSettings" type="button" class="button">Cancel</button><button id="saveSettings" type="submit" class="button primary">Save settings</button></div></form></dialog>
+  <script type="module" src="capture.js"></script>
+</body>
+</html>

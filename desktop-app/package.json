@@ -1,0 +1,28 @@
+{
+  "name": "annotator-desk-windows",
+  "productName": "Annotator Desk",
+  "version": "1.1.1",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "postinstall": "node node_modules/electron/install.js",
+    "start": "electron .",
+    "test:workspace": "node tests/workspace-smoke.mjs && node tests/capture-batch-smoke.mjs && node ../tests/workspace-benchmark.mjs --desktop",
+    "validate": "node scripts/validate.mjs",
+    "test": "node tests/desktop-smoke.mjs",
+    "test:editor": "node tests/box-resize-smoke.mjs && node tests/move-smoke.mjs && node tests/linked-cards-smoke.mjs && node tests/intent-tools-smoke.mjs && node tests/multi-screenshot-smoke.mjs && node tests/capture-append-smoke.mjs",
+    "test:parity": "node scripts/test-parity.mjs",
+    "test:installed": "node scripts/test-parity.mjs --installed",
+    "sync-editor": "node scripts/sync-editor.mjs && node scripts/sync-editor-tests.mjs",
+    "package": "node scripts/portable.mjs"
+  },
+  "devDependencies": {
+    "electron": "44.13.1",
+    "playwright": "1.61.1"
+  },
+  "dependencies": {
+    "koffi": "3.3.1"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Annotator Desk",
+  "version": "1.1.1",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1Q1FRR+mUjb4R2p96WC4TjWkV2Js4ho0LDlMcVoAXakt7GbZJzsJSLB6zND1To2DKGwCqDngVEE76cyhwJ4Vc+TOmfQcFsi9aeSBFY4p/sjfb9Rq5Thr1DhztvVYvQs1gMWzaY0XkDAI7nIFtqCQAobGqXda+Aq0f0ttLunEB5+MR0q12Sy6hhlq864NfoodaCnqXTWseM7ZV5ilYtzUbVccT/qxyAyKZD08DDPpqN8t3zAe/ZRvUVNR+e9WRgdV9w1bvEFms4PdaTBb/LExPMwWeo0Dj9/QEC3NZL481rvoaAnMvs/DQCoQ+DgfTot+eyV0J/3Lm6h1zo2sjHxjJwIDAQAB",
+  "description": "Mark the exact UI change. Copy numbered screenshots and instructions into your coding chat, or export a multi-screen ZIP.",
+  "permissions": [
+    "activeTab",
+    "clipboardWrite",
+    "clipboardRead",
+    "contextMenus",
+    "downloads",
+    "scripting",
+    "unlimitedStorage"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Annotate this page",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "commands": {
+    "capture-page": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Capture the visible page"
+    },
+    "open-lists": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+U",
+        "mac": "Command+Shift+U"
+      },
+      "description": "Open annotation lists"
+    }
+  },
+  "options_page": "pages/queue.html",
+  "short_name": "Annotator Desk"
+}
